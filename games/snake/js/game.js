@@ -123,9 +123,11 @@ function setDirection(name) {
     right: { x: 1, y: 0 },
   };
   const selected = directions[name];
-  if (!selected || (selected.x === -direction.x && selected.y === -direction.y)) return;
-  nextDirection = selected;
+  if (!selected) return;
+  // 未开始时先启动，否则 direction 还没有值
   if (!playing) startGame();
+  if (selected.x === -direction.x && selected.y === -direction.y) return;
+  nextDirection = selected;
 }
 
 document.querySelector("#start").addEventListener("click", startGame);

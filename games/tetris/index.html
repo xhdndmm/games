@@ -2,9 +2,11 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>俄罗斯方块 · 游乐场</title>
     <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
   </head>
   <body>
     <main class="game-page">
@@ -24,7 +26,7 @@
           <canvas id="board" width="300" height="600" aria-label="俄罗斯方块游戏区域"></canvas>
           <div class="overlay" id="overlay">
             <strong id="overlay-title">准备好了吗？</strong>
-            <span id="overlay-copy">按任意方向键开始</span>
+            <span id="overlay-copy">点击开始游戏，或按方向键开始</span>
             <button id="start" type="button">开始游戏</button>
           </div>
         </div>
@@ -41,6 +43,17 @@
             <p>↑ 旋转</p>
             <p>↓ 加速下落</p>
             <p>空格 直接落下</p>
+          </div>
+          <div class="pad" aria-label="触屏操作">
+            <div class="pad-row">
+              <button data-action="rotate" type="button" aria-label="旋转">↻<small>旋转</small></button>
+              <button data-action="drop" type="button" aria-label="直接落下">⤓<small>落下</small></button>
+            </div>
+            <div class="pad-row">
+              <button data-action="left" type="button" aria-label="向左移动">←</button>
+              <button data-action="down" type="button" aria-label="加速下落">↓</button>
+              <button data-action="right" type="button" aria-label="向右移动">→</button>
+            </div>
           </div>
         </aside>
       </section>

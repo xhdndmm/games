@@ -3,13 +3,17 @@
 一些小游戏，使用纯前端实现（html+css+js）并完全开源
 
 ## 游玩
-网页托管于`https://game.xhdndmm.net`并由[Github Page](https://docs.github.com/en/pages)驱动
+网页托管于`https://games.xhdndmm.net`并由[Github Page](https://docs.github.com/en/pages)驱动
 
 ## 游戏列表
 - 俄罗斯方块
 - 五子棋
 - 贪吃蛇
 - 打飞机
+- 2048
+- 打砖块
+- 扫雷
+- 记忆翻牌
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)
@@ -26,6 +30,21 @@ games/
     index.html
 ```
 修改/添加游戏后，不要忘记更新游戏列表
+
+### 移动端适配
+- 所有页面通过`assets/mobile.css`统一处理点击高亮、双击缩放、iOS 输入框放大和刘海屏安全区
+- 每款游戏都有窄屏布局：俄罗斯方块、贪吃蛇、打飞机提供触屏方向键，记忆翻牌、扫雷、2048 支持触屏手势
+- 横屏手机下棋盘会按屏幕高度自动缩放，尽量避免页面滚动
+
+### 生成 sitemap
+新增或修改游戏后运行：
+
+```bash
+python3 tools/generate_sitemap.py
+```
+
+脚本会扫描首页与`games/*/index.html`，自动读取`CNAME`中的域名，生成`sitemap.xml`（含`lastmod`）并确保`robots.txt`指向它。
+常用参数：`--base-url` 指定域名、`--dry-run` 只预览、`--output` 指定输出路径、`--check` 校验是否最新（可用于 CI）。
 
 ## 许可证
 [MIT](./LICENSE)

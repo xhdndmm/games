@@ -305,5 +305,23 @@ h1 {
   .pad {
     display: block;
     grid-column: span 2;
+    order: -1;
+    margin-top: 0;
+    margin-bottom: 18px;
   }
+}
+
+/* 横屏手机：棋盘按高度缩放，避免出现长滚动 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .game-page { width: min(100% - 28px, 860px); padding: 14px 0 18px; }
+  .game-header { padding-bottom: 10px; }
+  .game-layout { gap: 24px; align-items: flex-start; padding-top: 16px; }
+  .board-wrap { width: min(480px, calc(100vh - 116px)); width: min(480px, calc(100dvh - 116px)); box-shadow: 8px 8px 0 var(--coral); }
+  .side-panel { width: 180px; }
+  .stat { padding: 8px 0; }
+  .stat strong { font-size: 21px; }
+  .controls { display: none; }
+  .pad { display: block; order: -1; margin: 0 0 10px; }
+  .pad button { width: 36px; height: 32px; font-size: 16px; }
+  .difficulty { margin-top: 10px; padding-top: 10px; }
 }

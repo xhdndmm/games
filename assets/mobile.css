@@ -1,0 +1,61 @@
+/*
+ * 移动端通用增强
+ * 1. 去掉点击高亮与双击缩放延迟
+ * 2. 适配刘海屏 / 手势条的安全区域
+ * 3. 避免 iOS 聚焦输入框时自动放大页面
+ * 4. 尊重系统的「减少动态效果」设置
+ */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+a,
+button,
+input,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 触屏手柄按钮需要连续按住，禁用浏览器手势 */
+.pad button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+@media (max-width: 720px) {
+  /* iOS Safari 在字号小于 16px 时会自动放大页面 */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

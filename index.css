@@ -665,6 +665,20 @@ h2 span {
     margin-top: 25px;
   }
 
+  .search-wrap input {
+    padding-top: 14px;
+    padding-bottom: 14px;
+    font-size: 16px;
+  }
+
+  .search-icon {
+    top: 11px;
+  }
+
+  .search-wrap kbd {
+    top: 13px;
+  }
+
   .toolbar {
     display: block;
     margin-top: 28px;

@@ -190,3 +190,72 @@ piece = createPiece();
 nextPiece = createPiece();
 draw();
 drawNext();
+
+// 触屏操作按钮：单击一次，按住连发
+const padActions = {
+  left() {
+    piece.x -= 1;
+    if (collides()) piece.x += 1;
+    draw();
+  },
+  right() {
+    piece.x += 1;
+    if (collides()) piece.x -= 1;
+    draw();
+  },
+  down() {
+    drop();
+    draw();
+  },
+  rotate() {
+    rotate();
+    draw();
+  },
+  drop() {
+    while (!collides()) piece.y += 1;
+    piece.y -= 1;
+    drop();
+    draw();
+  },
+};
+
+document.querySelectorAll(".pad [data-action]").forEach((button) => {
+  const action = button.dataset.action;
+  let holdTimer = null;
+  let repeatTimer = null;
+
+  const stop = () => {
+    clearTimeout(holdTimer);
+    clearInterval(repeatTimer);
+    holdTimer = null;
+    repeatTimer = null;
+  };
+
+  const fire = () => {
+    if (!playing) {
+      startGame();
+      return;
+    }
+    padActions[action]?.();
+  };
+
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    fire();
+    if (action === "rotate" || action === "drop") return;
+    holdTimer = setTimeout(() => {
+      repeatTimer = setInterval(fire, action === "down" ? 55 : 110);
+    }, 240);
+  });
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach((type) => {
+    button.addEventListener(type, stop);
+  });
+
+  button.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  // 键盘或读屏软件触发的 click（detail 为 0）只处理一次
+  button.addEventListener("click", (event) => {
+    if (event.detail === 0) fire();
+  });
+});

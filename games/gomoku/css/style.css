@@ -267,3 +267,21 @@ h1 {
     padding-top: 0;
   }
 }
+
+/* 横屏手机：棋盘按高度缩放 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .game-page { width: min(100% - 28px, 860px); padding: 10px 0 12px; }
+  .game-header { padding-bottom: 8px; }
+  .game-layout { gap: 26px; align-items: flex-start; padding-top: 12px; }
+  .board-area { width: min(570px, calc(100vh - 170px)); width: min(570px, calc(100dvh - 170px)); }
+  .board-frame { padding: 8px; box-shadow: 8px 8px 0 var(--lime); }
+  .status-bar { margin-bottom: 10px; }
+  .side-panel { display: flex; width: 190px; padding-top: 0; flex-direction: column; gap: 12px; }
+  .rules { padding-top: 0; border-top: 0; }
+  .rules p { margin: 6px 0 0; font-size: 11px; }
+  .legend { display: none; }
+  .status-bar { margin-bottom: 6px; }
+  .mode-toggle { margin-bottom: 8px; }
+  .status { font-size: 12px; }
+  .mode-button { padding: 7px 11px; }
+}
