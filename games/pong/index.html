@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="弹球对战：控制左侧挡板，和电脑来一场先到 7 分的乒乓球对决。" />
+    <title>弹球对战 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 14</p>
+            <h1>弹球对战</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="800" height="480" aria-label="弹球对战游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">弹球对战</strong>
+            <span id="overlay-copy">上下移动挡板接住小球，先拿 7 分获胜。</span>
+            <button id="start" type="button">开始比赛</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="scoreboard">
+            <div class="side"><span>你</span><strong id="player-score">0</strong></div>
+            <span class="divider">:</span>
+            <div class="side"><span>电脑</span><strong id="ai-score">0</strong></div>
+          </div>
+          <div class="stat"><span>目标</span><strong>7 分</strong></div>
+          <div class="stat"><span>连胜</span><strong id="streak">0</strong></div>
+          <div class="stat"><span>总胜场</span><strong id="wins">0</strong></div>
+          <div class="difficulty">
+            <span>难度</span>
+            <div class="difficulty-selector" aria-label="难度选择">
+              <button class="difficulty-button" data-mode="easy" type="button">简单</button>
+              <button class="difficulty-button active" data-mode="normal" type="button">普通</button>
+              <button class="difficulty-button" data-mode="hard" type="button">困难</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>鼠标 / 手指 上下移动挡板</p>
+            <p>W / S 或 ↑ / ↓ 也可以</p>
+            <p>打到挡板边缘会改变反弹角度</p>
+            <p>每次接球，球速都会更快一点</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

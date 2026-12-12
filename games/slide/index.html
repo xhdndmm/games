@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="数字华容道：滑动数字方块，把 1 到 n²-1 按顺序排好，支持 3×3 到 5×5。" />
+    <title>数字华容道 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 15</p>
+            <h1>数字华容道</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新打乱</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="数字华容道棋盘"></div>
+          <div class="overlay" id="overlay" hidden>
+            <strong id="overlay-title">拼好了！</strong>
+            <span id="overlay-copy"></span>
+            <button id="next" type="button">再打乱一次</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>用时</span><strong id="time">0:00</strong></div>
+          <div class="stat"><span>最佳步数</span><strong id="best">--</strong></div>
+          <div class="difficulty">
+            <span>尺寸</span>
+            <div class="difficulty-selector" aria-label="棋盘尺寸">
+              <button class="difficulty-button" data-size="3" type="button">3×3</button>
+              <button class="difficulty-button active" data-size="4" type="button">4×4</button>
+              <button class="difficulty-button" data-size="5" type="button">5×5</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="shuffle" type="button">打乱 Shuffle</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击空白格旁边的方块即可滑动</p>
+            <p>方向键移动相邻的方块</p>
+            <p>把数字从左到右、从上到下排好</p>
+            <p>计时从第一次移动开始</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="别踩白块：方块不断落下，只点黑色方块，别点到空白处，看你能坚持多久。" />
+    <title>别踩白块 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 16</p>
+            <h1>别踩白块</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="480" height="640" aria-label="别踩白块游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">别踩白块</strong>
+            <span id="overlay-copy">只点黑色方块。点到空白处或者漏掉方块，游戏就结束。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最佳</span><strong id="best">0</strong></div>
+          <div class="stat"><span>速度</span><strong id="speed">1.0×</strong></div>
+          <div class="difficulty">
+            <span>模式</span>
+            <div class="difficulty-selector" aria-label="难度选择">
+              <button class="difficulty-button" data-mode="slow" type="button">慢速</button>
+              <button class="difficulty-button active" data-mode="normal" type="button">标准</button>
+              <button class="difficulty-button" data-mode="fast" type="button">极速</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击 / 触屏 黑色方块</p>
+            <p>也可以按数字键 1-4 对应四列</p>
+            <p>方块会越来越快</p>
+            <p>漏掉一个或者点错就结束</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

@@ -18,6 +18,10 @@
 - 推箱子
 - 点灯（Lights Out）
 - 打字雨（单词打字）
+- 记忆灯序（Simon）
+- 弹球对战（Pong）
+- 数字华容道（15-Puzzle）
+- 别踩白块（Piano Tiles）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

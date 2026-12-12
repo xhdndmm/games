@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="记忆灯序：看清四盏灯亮起的顺序，再按同样的顺序点回去，看看能记住多少步。" />
+    <title>记忆灯序 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 13</p>
+            <h1>记忆灯序</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="记忆灯序游戏区域">
+            <button class="pad pad-0" data-pad="0" type="button" aria-label="绿灯"><span>1</span></button>
+            <button class="pad pad-1" data-pad="1" type="button" aria-label="红灯"><span>2</span></button>
+            <button class="pad pad-2" data-pad="2" type="button" aria-label="黄灯"><span>3</span></button>
+            <button class="pad pad-3" data-pad="3" type="button" aria-label="蓝灯"><span>4</span></button>
+          </div>
+          <div class="center-badge" aria-hidden="true">
+            <strong id="round-badge">--</strong>
+            <span>关卡</span>
+          </div>
+          <p class="board-hint" id="board-hint">记住亮灯顺序，再按回去。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">记忆灯序</strong>
+            <span id="overlay-copy">四盏灯会依次亮起。看清顺序，再按同样的顺序点回去，每一关会多亮一盏。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已闯关</span><strong id="score">0</strong></div>
+          <div class="stat"><span>序列长度</span><strong id="length">0</strong></div>
+          <div class="stat"><span>最佳记录</span><strong id="best">0</strong></div>
+          <div class="difficulty">
+            <span>节奏</span>
+            <div class="difficulty-selector" aria-label="播放速度">
+              <button class="difficulty-button" data-mode="slow" type="button">舒缓</button>
+              <button class="difficulty-button active" data-mode="normal" type="button">标准</button>
+              <button class="difficulty-button" data-mode="fast" type="button">极速</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="replay" type="button" disabled>再看一次</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击色块，或按数字键 1-4</p>
+            <p>播放时不能操作，等灯灭后再开始</p>
+            <p>按错一次就结束本局</p>
+            <p>每一关都会多亮一盏灯</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
