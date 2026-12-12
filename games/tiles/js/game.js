@@ -221,11 +221,19 @@ function gameOver(reason) {
 
 /* ---------- 渲染 ---------- */
 function render() {
-  ctx.fillStyle = "#f7f8f3";
+  const dark = document.documentElement.dataset.theme === "dark";
+  const bg = dark ? "#0f1714" : "#f7f8f3";
+  const laneColor = dark ? "#22302a" : "#e4e9dd";
+  const tileColor = dark ? "#e7eee8" : "#18231f";
+  const tileHighlight = dark ? "rgba(0, 0, 0, 0.12)" : "rgba(255, 255, 255, 0.06)";
+  const watermark = dark ? "rgba(231, 238, 232, 0.06)" : "rgba(24, 35, 31, 0.06)";
+  const hintColor = dark ? "rgba(231, 238, 232, 0.45)" : "rgba(24, 35, 31, 0.45)";
+
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   // 车道线
-  ctx.strokeStyle = "#e4e9dd";
+  ctx.strokeStyle = laneColor;
   ctx.lineWidth = 1;
   for (let i = 1; i < LANES; i += 1) {
     ctx.beginPath();
@@ -236,7 +244,7 @@ function render() {
 
   // 背景分数
   ctx.save();
-  ctx.fillStyle = "rgba(24, 35, 31, 0.06)";
+  ctx.fillStyle = watermark;
   ctx.font = '800 150px Manrope, sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -259,12 +267,12 @@ function render() {
       continue;
     }
 
-    ctx.fillStyle = "#18231f";
+    ctx.fillStyle = tileColor;
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, 12);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    ctx.fillStyle = tileHighlight;
     ctx.beginPath();
     ctx.roundRect(x + 7, y + 7, w - 14, 10, 5);
     ctx.fill();
@@ -287,10 +295,10 @@ function render() {
   ctx.fillRect(0, H - 4, W, 4);
 
   if (state === "playing" && score === 0) {
-    ctx.fillStyle = "rgba(24, 35, 31, 0.45)";
+    ctx.fillStyle = hintColor;
     ctx.font = '700 15px Manrope, "Noto Sans SC", sans-serif';
     ctx.textAlign = "center";
-    ctx.fillText("点击黑色方块开始", W / 2, H - 90);
+    ctx.fillText("点击方块开始", W / 2, H - 90);
   }
 }
 
@@ -336,11 +344,15 @@ modeButtons.forEach((button) => {
     updateHud();
     showBest();
     overlayTitle.textContent = "别踩白块";
-    overlayCopy.textContent = "只点黑色方块。点到空白处或者漏掉方块，游戏就结束。";
+    overlayCopy.textContent = "只点落下的方块。点到空白处或者漏掉方块，游戏就结束。";
     startButton.textContent = "开始游戏";
     overlay.hidden = false;
     render();
   });
+});
+
+document.addEventListener("themechange", () => {
+  if (state !== "playing") render();
 });
 
 showBest();

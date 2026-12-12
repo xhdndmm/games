@@ -1,0 +1,320 @@
+/*
+ * 页面主题（浅色 / 深色）共用样式
+ * 在每页自身的样式之后引入，用 html[data-theme="dark"] 覆盖浅色主题。
+ * 游戏专属样式通过 body[data-game="..."] 限定，避免不同游戏的同名类互相干扰。
+ */
+
+/* ---------- 页头主题切换按钮 ---------- */
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.theme-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  color: var(--ink, #18231f);
+  background: transparent;
+  border: 1px solid var(--line, #dfe5df);
+  border-radius: 50%;
+  font-size: 15px;
+  line-height: 1;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--lime, #d8f45c);
+  border-color: var(--lime, #d8f45c);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--teal, #0e6b62);
+  outline-offset: 2px;
+}
+
+.theme-toggle.spin .theme-icon {
+  animation: theme-spin 0.35s ease;
+}
+
+@keyframes theme-spin {
+  from {
+    opacity: 0.3;
+    transform: rotate(-90deg) scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+@media (max-width: 720px) {
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+}
+
+/* ==========================================================
+ * 深色主题
+ * ========================================================== */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0c1210;
+  --line: #26332e;
+  --muted: #93a49c;
+  --teal: #2aa79a;
+  --coral: #ff8a74;
+  --yellow: #ffd35c;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --floor: #141f1a;
+  --floor-alt: #17241e;
+  --wall: #2b3d34;
+}
+
+html[data-theme="dark"] body {
+  color: #e7eee8;
+  background: var(--paper);
+}
+
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .game-header {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .back-link,
+html[data-theme="dark"] .site-footer {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .back-link:hover {
+  color: var(--coral);
+}
+
+/* 主要操作按钮：深色下用荧光绿保证辨识度 */
+html[data-theme="dark"] .restart-button,
+html[data-theme="dark"] .github-button {
+  color: #101915;
+  background: #d8f45c;
+}
+
+html[data-theme="dark"] .restart-button:hover,
+html[data-theme="dark"] .github-button:hover {
+  color: #101915;
+  background: #c9e94d;
+}
+
+/* 次级按钮 / 输入框 */
+html[data-theme="dark"] .actions button,
+html[data-theme="dark"] .pad button,
+html[data-theme="dark"] .empty-state button,
+html[data-theme="dark"] .mobile-input input,
+html[data-theme="dark"] .search-wrap input {
+  color: #dfe7e1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] .actions button:hover,
+html[data-theme="dark"] .empty-state button:hover {
+  color: #d8f45c;
+  border-color: #3d5a4f;
+}
+
+html[data-theme="dark"] .search-wrap input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(42, 167, 154, 0.18);
+}
+
+html[data-theme="dark"] .search-wrap input::placeholder,
+html[data-theme="dark"] .mobile-input input::placeholder {
+  color: #6f8078;
+}
+
+/* 难度 / 关卡 / 模式按钮 */
+html[data-theme="dark"] .difficulty-button,
+html[data-theme="dark"] .level-button {
+  color: #a9b8b1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] .difficulty-button:hover,
+html[data-theme="dark"] .level-button:hover {
+  color: #d8f45c;
+  border-color: #3d5a4f;
+}
+
+html[data-theme="dark"] .difficulty-button.active,
+html[data-theme="dark"] .level-button.active,
+html[data-theme="dark"] .mode-button.active {
+  color: #12201b;
+  background: #d8f45c;
+  border-color: #d8f45c;
+}
+
+html[data-theme="dark"] .timer {
+  background: #24312c;
+}
+
+html[data-theme="dark"] .theme-toggle {
+  color: #dfe7e1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  color: #101915;
+  background: #d8f45c;
+  border-color: #d8f45c;
+}
+
+/* ---------- 首页 ---------- */
+html[data-theme="dark"] .top-nav a:hover,
+html[data-theme="dark"] .top-nav a.active,
+html[data-theme="dark"] .hero-link,
+html[data-theme="dark"] .art-label {
+  color: #e7eee8;
+}
+
+html[data-theme="dark"] .game-card {
+  background: #131d19;
+  border-color: #1e2b25;
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="dark"] .game-card:hover {
+  border-color: var(--teal);
+  box-shadow: 0 23px 50px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .tag {
+  color: #7fd8c8;
+  background: rgba(42, 167, 154, 0.16);
+}
+
+html[data-theme="dark"] .about {
+  background: #111a16;
+}
+
+html[data-theme="dark"] .empty-state button {
+  color: #e7eee8;
+  background: transparent;
+  border-color: #3a4a43;
+}
+
+/* ---------- 2048 ---------- */
+html[data-theme="dark"] [data-game="2048"] .board {
+  background: #18241f;
+}
+
+html[data-theme="dark"] [data-game="2048"] .cell {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+/* ---------- 扫雷 ---------- */
+html[data-theme="dark"] [data-game="minesweeper"] .cell {
+  color: #e7eee8;
+  background: #2a3a33;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] [data-game="minesweeper"] .cell:hover:not(.revealed) {
+  background: #34463e;
+}
+
+html[data-theme="dark"] [data-game="minesweeper"] .cell.revealed {
+  background: #1a2621;
+  box-shadow: inset 0 0 0 1px #2a3a33;
+}
+
+html[data-theme="dark"] [data-game="minesweeper"] .cell.wrong {
+  background: #6b3a33;
+}
+
+html[data-theme="dark"] [data-game="minesweeper"] .n1 { color: #6fd8c8; }
+html[data-theme="dark"] [data-game="minesweeper"] .n2 { color: #8ab4ff; }
+html[data-theme="dark"] [data-game="minesweeper"] .n3 { color: #ff8a73; }
+html[data-theme="dark"] [data-game="minesweeper"] .n4 { color: #c39bff; }
+html[data-theme="dark"] [data-game="minesweeper"] .n5 { color: #ffb35c; }
+html[data-theme="dark"] [data-game="minesweeper"] .n6 { color: #5fe0c8; }
+html[data-theme="dark"] [data-game="minesweeper"] .n7 { color: #d6ded8; }
+html[data-theme="dark"] [data-game="minesweeper"] .n8 { color: #a8b4ad; }
+
+/* ---------- 记忆翻牌 ---------- */
+html[data-theme="dark"] [data-game="memory"] .board-wrap {
+  background: #16211c;
+}
+
+html[data-theme="dark"] [data-game="memory"] .card-front {
+  color: #e7eee8;
+  background: #1d2a24;
+  box-shadow: inset 0 0 0 2px #2b3934;
+}
+
+html[data-theme="dark"] [data-game="memory"] .card.matched .card-front {
+  color: #12201b;
+  background: #d8f45c;
+}
+
+html[data-theme="dark"] [data-game="memory"] .card.wrong .card-front {
+  background: #43231f;
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
+/* ---------- 五子棋 ---------- */
+html[data-theme="dark"] [data-game="gomoku"] .mode-toggle {
+  background: #18241f;
+}
+
+html[data-theme="dark"] [data-game="gomoku"] .mode-button {
+  color: #a9b8b1;
+}
+
+/* ---------- 数字华容道 ---------- */
+html[data-theme="dark"] [data-game="slide"] .tile {
+  color: #e7eee8;
+  background: #1b2722;
+  box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.05);
+}
+
+html[data-theme="dark"] [data-game="slide"] .tile:hover {
+  background: #22312b;
+}
+
+html[data-theme="dark"] [data-game="slide"] .tile.correct {
+  color: #d8f45c;
+  background: #1f3327;
+}
+
+html[data-theme="dark"] [data-game="slide"] .tile.correct:hover {
+  background: #243a2c;
+}
+
+/* ---------- 推箱子 ---------- */
+html[data-theme="dark"] [data-game="sokoban"] .tile.floor {
+  box-shadow: inset -1px -1px 0 rgba(255, 255, 255, 0.035);
+}
+
+/* ---------- 五子棋：深色页面上黑子需要描边 ---------- */
+html[data-theme="dark"] [data-game="gomoku"] .black {
+  background: #060b09;
+  border: 1px solid #6b7d74;
+}
+
+/* ---------- 推箱子：目标点更醒目 ---------- */
+html[data-theme="dark"] [data-game="sokoban"] .tile.target::after {
+  border-color: rgba(216, 244, 92, 0.7);
+  background: rgba(216, 244, 92, 0.16);
+}
+
+/* 五子棋模式按钮的选中态优先级需要高于基础样式 */
+html[data-theme="dark"] [data-game="gomoku"] .mode-button.active {
+  color: #12201b;
+  background: #d8f45c;
+}

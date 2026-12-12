@@ -430,9 +430,6 @@ document.addEventListener("keyup", (event) => {
 window.addEventListener("blur", () => keys.clear());
 
 startButton.addEventListener("click", start);
-rewindow.addEventListener("blur", () => keys.clear());
-
-startButton.addEventListener("click", start);
 
 soundButton.addEventListener("click", () => {
   soundOn = !soundOn;

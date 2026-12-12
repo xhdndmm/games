@@ -8,8 +8,10 @@
     <title>别踩白块 · 游乐场</title>
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
   </head>
-  <body>
+  <body data-game="tiles">
     <main class="game-page">
       <header class="game-header">
         <a class="back-link" href="../../index.html">← 返回游戏库</a>
@@ -27,7 +29,7 @@
           <canvas id="board" width="480" height="640" aria-label="别踩白块游戏区域"></canvas>
           <div class="overlay" id="overlay">
             <strong id="overlay-title">别踩白块</strong>
-            <span id="overlay-copy">只点黑色方块。点到空白处或者漏掉方块，游戏就结束。</span>
+            <span id="overlay-copy">只点落下的方块。点到空白处或者漏掉方块，游戏就结束。</span>
             <button id="start" type="button">开始游戏</button>
           </div>
         </div>
@@ -48,7 +50,7 @@
           </div>
           <div class="controls">
             <span>操作说明</span>
-            <p>点击 / 触屏 黑色方块</p>
+            <p>点击 / 触屏 落下的方块</p>
             <p>也可以按数字键 1-4 对应四列</p>
             <p>方块会越来越快</p>
             <p>漏掉一个或者点错就结束</p>
