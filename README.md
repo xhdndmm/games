@@ -14,6 +14,10 @@
 - 打砖块
 - 扫雷
 - 记忆翻牌
+- 打地鼠
+- 推箱子
+- 点灯（Lights Out）
+- 打字雨（单词打字）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

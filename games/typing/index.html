@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="打字雨：敲掉从天空落下的单词，别让它们掉到地面，测一测你的打字速度。" />
+    <title>打字雨 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 12</p>
+            <h1>打字雨</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="800" height="560" aria-label="打字雨游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">打字雨</strong>
+            <span id="overlay-copy">单词会从天上落下。照着敲出整个单词，别让它们掉到地面。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>连击</span><strong id="combo">×1</strong></div>
+          <div class="stat"><span>生命</span><strong class="lives" id="lives">♥♥♥</strong></div>
+          <div class="stat"><span>速度</span><strong id="wpm">0</strong></div>
+          <div class="stat"><span>准确率</span><strong id="accuracy">100%</strong></div>
+          <div class="stat"><span>最佳</span><strong id="best">0</strong></div>
+          <div class="difficulty">
+            <span>模式</span>
+            <div class="difficulty-selector" aria-label="难度选择">
+              <button class="difficulty-button" data-mode="easy" type="button">悠闲</button>
+              <button class="difficulty-button active" data-mode="normal" type="button">标准</button>
+              <button class="difficulty-button" data-mode="fast" type="button">竞速</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <label class="mobile-input">
+            <span>在这里输入</span>
+            <input id="typing-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="敲下单词…" />
+          </label>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>直接键入字母即可锁定并敲掉单词</p>
+            <p>按错会断连击，单词掉地会扣一条命</p>
+            <p>Esc 放弃当前锁定，空格开始 / 重开</p>
+            <p>分数 = 字母数 × 连击倍率 × 10</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

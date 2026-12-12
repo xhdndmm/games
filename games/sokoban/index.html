@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="推箱子：把所有箱子推到目标点上，支持撤销与十个关卡。" />
+    <title>推箱子 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 10</p>
+            <h1>推箱子</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重来一关</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="推箱子地图"></div>
+          <p class="board-hint" id="board-hint">方向键 / WASD 移动 · Z 撤销 · R 重来</p>
+          <div class="overlay" id="overlay" hidden>
+            <strong id="overlay-title">过关！</strong>
+            <span id="overlay-copy"></span>
+            <div class="overlay-actions">
+              <button id="next" type="button">下一关</button>
+              <button id="replay" class="ghost" type="button">再玩一次</button>
+            </div>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>关卡</span><strong id="level">01</strong></div>
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>推动</span><strong id="pushes">0</strong></div>
+          <div class="stat"><span>最佳步数</span><strong id="best">--</strong></div>
+          <div class="level-picker" id="level-picker" aria-label="选择关卡"></div>
+          <div class="actions">
+            <button id="undo" type="button">撤销 Z</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="pad" aria-label="方向键">
+            <button data-dir="up" type="button" aria-label="上">↑</button>
+            <button data-dir="left" type="button" aria-label="左">←</button>
+            <button data-dir="down" type="button" aria-label="下">↓</button>
+            <button data-dir="right" type="button" aria-label="右">→</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>方向键 / WASD / 滑动屏幕 移动</p>
+            <p>把全部箱子推到圆形目标点</p>
+            <p>只能推，不能拉，也不能同时推两个</p>
+            <p>Z 撤销一步，R 重新开始本关</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

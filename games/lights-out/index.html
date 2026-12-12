@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="点灯 Lights Out：按下一格会翻转它和上下左右的灯，把全部灯熄灭即可通关。" />
+    <title>点灯 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 11</p>
+            <h1>点灯</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" role="grid" aria-label="点灯游戏区域"></div>
+          <div class="overlay" id="overlay" hidden>
+            <strong id="overlay-title">全部熄灭！</strong>
+            <span id="overlay-copy"></span>
+            <button id="next" type="button">再来一局</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>剩余灯</span><strong id="remaining">0</strong></div>
+          <div class="stat"><span>最佳步数</span><strong id="best">--</strong></div>
+          <div class="difficulty">
+            <span>棋盘</span>
+            <div class="difficulty-selector" aria-label="棋盘大小">
+              <button class="difficulty-button" data-size="4" type="button">4×4</button>
+              <button class="difficulty-button active" data-size="5" type="button">5×5</button>
+              <button class="difficulty-button" data-size="6" type="button">6×6</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="hint" type="button">提示一步</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击任意一格</p>
+            <p>它和上下左右的灯会一起翻转</p>
+            <p>把所有灯熄灭即通关</p>
+            <p>提示会点亮解法中的一步</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

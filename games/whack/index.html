@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="打地鼠：在有限时间里敲中冒头的地鼠，连击拿高分，小心别敲到炸弹。" />
+    <title>打地鼠 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+  </head>
+  <body>
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 09</p>
+            <h1>打地鼠</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="打地鼠游戏区域"></div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">打地鼠</strong>
+            <span id="overlay-copy">地鼠会越来越快。敲中连击能加分，敲到炸弹会扣分。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>得分</span><strong id="score">0</strong></div>
+          <div class="stat"><span>连击</span><strong id="combo">×1</strong></div>
+          <div class="stat"><span>剩余时间</span><strong id="time">45.0</strong></div>
+          <div class="stat"><span>最佳</span><strong id="best">0</strong></div>
+          <div class="timer" aria-hidden="true"><span id="timer-fill"></span></div>
+          <div class="difficulty">
+            <span>模式</span>
+            <div class="difficulty-selector" aria-label="难度选择">
+              <button class="difficulty-button" data-mode="easy" type="button">休闲</button>
+              <button class="difficulty-button active" data-mode="normal" type="button">标准</button>
+              <button class="difficulty-button" data-mode="hard" type="button">疯狂</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>鼠标 / 手指 点击地鼠</p>
+            <p>数字键 1-9 对应九个洞口</p>
+            <p>金鼠 +5 分，炸弹 -3 分</p>
+            <p>连续命中可提升得分倍率</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
