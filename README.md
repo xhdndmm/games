@@ -22,6 +22,7 @@
 - 弹球对战（Pong）
 - 数字华容道（15-Puzzle）
 - 别踩白块（Piano Tiles）
+- 围棋（中国规则 · 数子法 · 9/13/19 路 · 入门电脑）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

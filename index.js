@@ -160,6 +160,16 @@ const games = [
     path: "games/tiles/index.html",
     available: true,
   },
+  {
+    title: "围棋",
+    englishTitle: "GO",
+    category: "棋类",
+    tags: ["棋类", "策略", "经典"],
+    description: "中国规则数子法，黑贴 7.5 目；气尽提子、禁全同，支持 9/13/19 路与数子。",
+    icon: "◎",
+    path: "games/go/index.html",
+    available: true,
+  },
 ];
 
 const gameGrid = document.querySelector("#game-grid");

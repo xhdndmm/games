@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="围棋：中国规则数子法，支持 9×9 / 13×13 / 19×19、提子、打劫与全局同形禁例、停一手、悔棋、死子标记与入门电脑对手。" />
+    <title>围棋 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="go">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 17</p>
+            <h1>围棋</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="720" height="720" aria-label="围棋棋盘"></canvas>
+          <p class="board-hint" id="board-hint">黑先。点击交叉点落子。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">围棋</strong>
+            <span id="overlay-copy">中国规则 · 数子法 · 黑贴 7.5 目。黑先白后，气尽提子，禁止自杀与全局同形再现。</span>
+            <button id="start" type="button">开始对局</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="turn-row">
+            <span class="stone-dot black" id="turn-dot" aria-hidden="true"></span>
+            <strong id="turn-text">准备开始</strong>
+            <span id="move-no">第 1 手</span>
+          </div>
+          <div class="stat"><span>手数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>黑方提子</span><strong id="captured-black">0</strong></div>
+          <div class="stat"><span>白方提子</span><strong id="captured-white">0</strong></div>
+          <div class="stat"><span>贴目</span><strong>7.5</strong></div>
+          <div class="difficulty">
+            <span>棋盘</span>
+            <div class="difficulty-selector" id="size-picker" aria-label="棋盘大小">
+              <button class="difficulty-button" data-size="9" type="button">9×9</button>
+              <button class="difficulty-button" data-size="13" type="button">13×13</button>
+              <button class="difficulty-button active" data-size="19" type="button">19×19</button>
+            </div>
+          </div>
+          <div class="difficulty">
+            <span>对手</span>
+            <div class="difficulty-selector" id="mode-picker" aria-label="对弈模式">
+              <button class="difficulty-button active" data-mode="pvp" type="button">双人对弈</button>
+              <button class="difficulty-button" data-mode="ai" type="button">入门电脑</button>
+            </div>
+          </div>
+          <div class="scoring" id="scoring" hidden>
+            <span class="scoring-title">数子阶段</span>
+            <p>点击棋子标记死子，然后确认数子；有争议则继续对弈。</p>
+            <div class="scoring-score">
+              <div><span>黑</span><strong id="score-black">0</strong></div>
+              <div><span>白 + 7.5</span><strong id="score-white">0</strong></div>
+            </div>
+            <div class="scoring-actions">
+              <button id="confirm-score" type="button">确认数子</button>
+              <button id="resume" class="ghost" type="button">继续对弈</button>
+            </div>
+          </div>
+          <div class="actions" id="actions">
+            <button id="undo" type="button">悔棋 U</button>
+            <button id="pass" type="button">停一手 P</button>
+            <button id="resign" type="button">认输</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>黑先白后，轮流在交叉点落子</p>
+            <p>气尽提子，禁止自杀与全局同形再现</p>
+            <p>连续两次停一手进入数子阶段</p>
+            <p>中国规则：子空皆地，黑贴 7.5 目</p>
+            <p>U 悔棋 · P 停一手 · 空格开始</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
