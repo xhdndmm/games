@@ -488,7 +488,12 @@ function update() {
   });
 
   if (invincible > 0) invincible -= 1;
-  if (shield > 0) shield -= 1;
+  if (shield > 0) {
+    shield -= 1;
+    updateHud();
+  } else if (shownShield !== "—") {
+    updateHud();
+  }
 
   // 敌机撞玩家
   for (const enemy of [...enemies]) {

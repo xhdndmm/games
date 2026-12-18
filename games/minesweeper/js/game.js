@@ -29,6 +29,10 @@ let revealedCount = 0;
 let startTime = 0;
 let timerId = null;
 let elapsed = 0;
+let pressTimer = null;
+let pressCell = null;
+let pressMoved = false;
+let suppressClick = false;
 
 function bestKey() {
   return `playground-minesweeper-best-${level}`;
@@ -83,6 +87,9 @@ function createBoard() {
   startTime = 0;
   clearInterval(timerId);
   timerId = null;
+  clearTimeout(pressTimer);
+  pressTimer = null;
+  suppressClick = false;
 
   boardEl.innerHTML = "";
   boardEl.style.setProperty("--cols", cols);
@@ -288,11 +295,6 @@ boardEl.addEventListener("contextmenu", (event) => {
   const cell = cells[Number(el.dataset.index)];
   if (cell) toggleFlag(cell);
 });
-
-let pressTimer = null;
-let pressCell = null;
-let pressMoved = false;
-let suppressClick = false;
 
 boardEl.addEventListener("touchstart", (event) => {
   const el = event.target.closest(".cell");

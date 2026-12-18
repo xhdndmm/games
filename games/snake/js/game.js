@@ -76,11 +76,11 @@ function startGame() {
   timer = setInterval(tick, difficultyConfig[currentDifficulty]);
 }
 
-function finishGame() {
+function finishGame(win = false) {
   clearInterval(timer);
   playing = false;
-  overlayTitle.textContent = "游戏结束";
-  overlayCopy.textContent = `本局得分 ${score}`;
+  overlayTitle.textContent = win ? "你赢了！" : "游戏结束";
+  overlayCopy.textContent = win ? `填满了整个棋盘，得分 ${score}` : `本局得分 ${score}`;
   overlay.querySelector("#start").textContent = "再来一局";
   overlay.hidden = false;
 }
@@ -92,7 +92,10 @@ function tick() {
     y: snake[0].y + direction.y,
   };
   const hitWall = head.x < 0 || head.x >= cells || head.y < 0 || head.y >= cells;
-  const hitSelf = snake.some((part) => part.x === head.x && part.y === head.y);
+  const willEat = head.x === food.x && head.y === food.y;
+  // 不吃食物时尾巴会移开，所以允许走进尾巴当前所在的格子
+  const body = willEat ? snake : snake.slice(0, -1);
+  const hitSelf = body.some((part) => part.x === head.x && part.y === head.y);
 
   if (hitWall || hitSelf) {
     finishGame();
@@ -100,13 +103,17 @@ function tick() {
   }
 
   snake.unshift(head);
-  if (head.x === food.x && head.y === food.y) {
+  if (willEat) {
     score += 10;
     scoreElement.textContent = score;
     if (score > best) {
       best = score;
       bestElement.textContent = best;
       localStorage.setItem("snake-best", best);
+    }
+    if (snake.length === cells * cells) {
+      finishGame(true);
+      return;
     }
     food = randomFood();
   } else {

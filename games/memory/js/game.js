@@ -31,6 +31,7 @@ let started = false;
 let startTime = 0;
 let timerId = null;
 let elapsed = 0;
+let generation = 0;
 
 function bestKey() {
   return `playground-memory-best-${level}`;
@@ -77,6 +78,7 @@ function updateHud() {
 function createBoard() {
   const config = LEVELS[level];
   totalPairs = config.pairs;
+  generation += 1;
 
   cards = [];
   firstCard = null;
@@ -131,8 +133,11 @@ function flip(card) {
   updateHud();
   lock = true;
 
+  const boardGeneration = generation;
+
   if (firstCard.symbol === secondCard.symbol) {
     setTimeout(() => {
+      if (boardGeneration !== generation) return;
       firstCard.matched = true;
       secondCard.matched = true;
       firstCard.el.classList.add("matched");
@@ -151,6 +156,7 @@ function flip(card) {
   secondCard.el.classList.add("wrong");
 
   setTimeout(() => {
+    if (boardGeneration !== generation) return;
     [firstCard, secondCard].forEach((item) => {
       item.el.classList.remove("flipped", "wrong");
     });

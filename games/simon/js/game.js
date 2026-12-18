@@ -110,6 +110,7 @@ function start() {
   state = "ready";
   overlay.hidden = true;
   replayButton.disabled = true;
+  pads.forEach((pad) => pad.classList.remove("lit"));
   updateHud();
   showBest();
   nextRound();

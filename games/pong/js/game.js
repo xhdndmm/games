@@ -134,7 +134,17 @@ function loop(timestamp, id) {
   const dt = Math.min(50, timestamp - lastFrame) / 1000;
   lastFrame = timestamp;
 
-  update(dt);
+  // 固定小步长推进物理，避免高速球穿过挡板
+  if (state === "serving") {
+    update(dt);
+  } else if (state === "playing") {
+    let remaining = dt;
+    while (remaining > 0 && state === "playing") {
+      const step = Math.min(remaining, 1 / 120);
+      update(step);
+      remaining -= step;
+    }
+  }
   render();
   requestAnimationFrame((next) => loop(next, id));
 }

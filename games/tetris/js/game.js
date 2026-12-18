@@ -25,6 +25,7 @@ const shapes = [
 let board;
 let piece;
 let nextPiece;
+let bag = [];
 let score;
 let lines;
 let dropCounter;
@@ -36,8 +37,20 @@ function createBoard() {
   return Array.from({ length: rows }, () => Array(columns).fill(0));
 }
 
+function nextShapeIndex() {
+  // 7-bag 随机器：每七块保证出现一次所有方块
+  if (!bag.length) {
+    bag = shapes.map((_, index) => index);
+    for (let i = bag.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  }
+  return bag.pop();
+}
+
 function createPiece() {
-  const shape = shapes[Math.floor(Math.random() * shapes.length)].map((row) => [...row]);
+  const shape = shapes[nextShapeIndex()].map((row) => [...row]);
   return {
     shape,
     x: Math.floor((columns - shape[0].length) / 2),
@@ -93,10 +106,19 @@ function merge() {
 }
 
 function rotate() {
-  const matrix = piece.shape.map((_, index) => piece.shape.map((row) => row[index]).reverse());
+  const matrix = piece.shape[0].map((_, column) => piece.shape.map((row) => row[column]).reverse());
   const oldShape = piece.shape;
-  piece.shape = matrix;
-  if (collides()) piece.shape = oldShape;
+  // 贴墙或贴地旋转时尝试小幅平移（简化版 wall kick）
+  const kicks = [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1]];
+  for (const [dx, dy] of kicks) {
+    piece.shape = matrix;
+    piece.x += dx;
+    piece.y += dy;
+    if (!collides()) return;
+    piece.x -= dx;
+    piece.y -= dy;
+  }
+  piece.shape = oldShape;
 }
 
 function clearLines() {
@@ -142,6 +164,7 @@ function startGame() {
   lines = 0;
   dropCounter = 0;
   lastTime = 0;
+  bag = [];
   playing = true;
   scoreElement.textContent = "0";
   linesElement.textContent = "0";
@@ -160,7 +183,8 @@ function endGame() {
 
 function update(time = 0) {
   if (!playing) return;
-  const delta = time - lastTime;
+  if (!lastTime) lastTime = time;
+  const delta = Math.min(time - lastTime, 100);
   lastTime = time;
   dropCounter += delta;
   if (dropCounter > Math.max(120, 800 - lines * 35)) drop();

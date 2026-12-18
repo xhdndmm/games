@@ -96,7 +96,7 @@ function start() {
   overlay.hidden = true;
 
   const count = 9;
-  const startY = H - TILE_H * 2.4;
+  const startY = H - TILE_H * 2.6;
   for (let i = 0; i < count; i += 1) {
     rows.push(makeRow(startY - (count - 1 - i) * TILE_H));
   }
@@ -134,7 +134,7 @@ function update(dt) {
   }
 
   for (const row of rows) {
-    if (!row.hit && row.y + TILE_H * 0.15 > H) {
+    if (!row.hit && row.y + TILE_H > H) {
       gameOver("有一个方块溜走了");
       return;
     }
@@ -157,15 +157,28 @@ function update(dt) {
   particles = particles.filter((particle) => particle.life > 0);
 }
 
+function lowestRow() {
+  let lowest = null;
+  for (const row of rows) {
+    if (row.hit) continue;
+    if (!lowest || row.y > lowest.y) lowest = row;
+  }
+  return lowest;
+}
+
 function tap(x, y) {
   if (state !== "playing") return;
   const lane = Math.floor(x / LANE_W);
   if (lane < 0 || lane >= LANES) return;
 
-  const row = rows.find((item) => !item.hit && y >= item.y && y < item.y + TILE_H);
-  if (!row) return;
+  // 命中后的残影不再响应，避免连点误判
+  const fading = rows.some((item) => item.hit && y >= item.y && y < item.y + TILE_H);
+  if (fading) return;
 
-  if (row.lane !== lane) {
+  const row = rows.find((item) => !item.hit && y >= item.y && y < item.y + TILE_H);
+  const current = lowestRow();
+  // 只能按顺序点当前最低的那一列方块，点错位置或点到空白都算失败
+  if (!row || !current || row !== current || row.lane !== lane) {
     gameOver("踩到白块了");
     return;
   }
@@ -174,10 +187,12 @@ function tap(x, y) {
 
 function tapLane(lane) {
   if (state !== "playing") return;
-  const candidates = rows.filter((row) => !row.hit && row.lane === lane && row.y + TILE_H > 0);
-  if (!candidates.length) return;
-  candidates.sort((a, b) => b.y - a.y);
-  hitRow(candidates[0]);
+  const current = lowestRow();
+  if (!current || current.lane !== lane) {
+    gameOver("按错列了");
+    return;
+  }
+  hitRow(current);
 }
 
 function hitRow(row) {
@@ -344,7 +359,7 @@ modeButtons.forEach((button) => {
     updateHud();
     showBest();
     overlayTitle.textContent = "别踩白块";
-    overlayCopy.textContent = "只点落下的方块。点到空白处或者漏掉方块，游戏就结束。";
+    overlayCopy.textContent = "按顺序点最低的方块。点到空白、点错列或者漏掉方块，游戏就结束。";
     startButton.textContent = "开始游戏";
     overlay.hidden = false;
     render();

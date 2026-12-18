@@ -126,12 +126,14 @@ function buildBoard() {
       whack(i);
     });
     boardEl.appendChild(hole);
-    moles.push({ hole, el: mole, state: "down", type: "normal", downAt: 0 });
+    moles.push({ hole, el: mole, state: "down", type: "normal", downAt: 0, timer: null });
   }
 }
 
 /* ---------- 一局游戏 ---------- */
 function resetMole(mole) {
+  clearTimeout(mole.timer);
+  mole.timer = null;
   mole.state = "down";
   mole.type = "normal";
   mole.downAt = 0;
@@ -263,7 +265,8 @@ function whack(index) {
   scoreEl.textContent = score;
   updateCombo();
 
-  setTimeout(() => {
+  clearTimeout(mole.timer);
+  mole.timer = setTimeout(() => {
     if (mole.state === "hit") resetMole(mole);
   }, 240);
 }
