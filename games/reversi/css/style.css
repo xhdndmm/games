@@ -1,0 +1,514 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+SC:wght@400;700;900&display=swap");
+
+:root {
+  --ink: #18231f;
+  --muted: #718079;
+  --paper: #f7f8f3;
+  --teal: #0e6b62;
+  --coral: #f1745f;
+  --lime: #d8f45c;
+  --yellow: #f7c84b;
+  --line: #dfe5df;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Noto Sans SC", sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.overlay[hidden],
+.difficulty[hidden] {
+  display: none;
+}
+
+.game-page {
+  width: min(980px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 32px 0 65px;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 27px;
+  border-bottom: 1px solid var(--line);
+}
+
+.back-link {
+  color: var(--muted);
+  font-family: Manrope, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--coral);
+}
+
+.game-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.title-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  background: var(--lime);
+  border-radius: 50%;
+  font-size: 23px;
+}
+
+.game-title p {
+  margin: 0 0 2px;
+  color: var(--teal);
+  font-family: Manrope, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.07em;
+}
+
+.restart-button {
+  padding: 10px 15px;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.restart-button:hover {
+  background: var(--teal);
+}
+
+.game-layout {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 42px;
+}
+
+.board-wrap {
+  position: relative;
+  width: min(540px, 100%);
+  padding: 12px;
+  background: var(--ink);
+  border-radius: 10px;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  padding: 8px;
+  aspect-ratio: 1;
+  background: #0b3b31;
+  border-radius: 8px;
+}
+
+.rcell {
+  position: relative;
+  display: grid;
+  padding: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  background: #186b58;
+  border: 0;
+  border-radius: 3px;
+  touch-action: manipulation;
+}
+
+.rcell:hover {
+  background: #1d7c66;
+}
+
+.disc {
+  position: relative;
+  display: none;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.disc.black {
+  display: block;
+  background: radial-gradient(circle at 34% 30%, #5d6e66 0%, #16211c 55%, #070c0a 100%);
+}
+
+.disc.white {
+  display: block;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #e7ece7 45%, #b9c4bc 100%);
+}
+
+.rcell.last .disc::after {
+  content: "";
+  position: absolute;
+  inset: 40%;
+  background: var(--coral);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.disc.flip {
+  animation: flip-disc 0.34s ease;
+}
+
+@keyframes flip-disc {
+  0% {
+    transform: scaleX(1) rotateY(0);
+  }
+  50% {
+    transform: scaleX(0.05);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.rcell.hint::after {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  background: var(--lime);
+  border-radius: 50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.rcell.hint:hover::after {
+  width: 40%;
+  height: 40%;
+  opacity: 0.95;
+}
+
+.board-hint {
+  margin: 12px 2px 0;
+  color: #a9b8b2;
+  font-family: Manrope, "Noto Sans SC", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.board-hint.warn {
+  color: var(--coral);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #fff;
+  background: rgba(24, 35, 31, 0.94);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.overlay strong {
+  font-size: 25px;
+}
+
+.overlay span {
+  max-width: 330px;
+  color: #c1d0ca;
+  font-size: 12px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
+.overlay button {
+  margin-top: 8px;
+  padding: 11px 22px;
+  color: #12201b;
+  background: var(--lime);
+  border: 0;
+  border-radius: 3px;
+  font-weight: 800;
+}
+
+.side-panel {
+  width: 205px;
+}
+
+.turn-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stone-dot {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.stone-dot.black {
+  background: #18231f;
+  border: 1px solid #5d6e66;
+}
+
+.stone-dot.white {
+  background: #fff;
+  border: 1px solid #b9c3bd;
+}
+
+.turn-row strong {
+  font-size: 14px;
+}
+
+#move-no {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: Manrope, sans-serif;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.stat {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  font-family: Manrope, sans-serif;
+  font-size: 23px;
+}
+
+.difficulty {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.difficulty > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.difficulty-selector {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.difficulty-button {
+  flex: 1;
+  padding: 7px 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.difficulty-button.active {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.actions button {
+  padding: 9px 6px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.actions button:hover:not(:disabled) {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+.actions button:disabled {
+  color: #b6c0bb;
+  cursor: not-allowed;
+}
+
+.controls {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.controls > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.controls p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-family: Manrope, "Noto Sans SC", sans-serif;
+  font-size: 11px;
+}
+
+html[data-theme="dark"] .stone-dot.black {
+  background: #060b09;
+  border-color: #6b7d74;
+}
+
+html[data-theme="dark"] .actions button:disabled {
+  color: #56655e;
+}
+
+@media (max-width: 760px) {
+  .game-page {
+    width: min(100% - 24px, 560px);
+    padding-top: 22px;
+  }
+
+  .game-header {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .game-title {
+    order: -1;
+    width: 100%;
+  }
+
+  .game-layout {
+    display: block;
+    padding-top: 28px;
+  }
+
+  .board-wrap {
+    width: min(540px, 100%);
+    margin: 0 auto;
+    padding: 9px;
+    box-shadow: 8px 8px 0 var(--teal);
+  }
+
+  .side-panel {
+    width: 100%;
+    padding-top: 26px;
+  }
+
+  .side-panel .stat {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 32%;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 0;
+    vertical-align: top;
+  }
+
+  .side-panel .stat span {
+    white-space: nowrap;
+  }
+
+  .side-panel .stat strong {
+    font-size: 20px;
+  }
+
+  .difficulty,
+  .actions {
+    border-top: 1px solid var(--line);
+  }
+
+  .actions button {
+    padding: 11px 6px;
+  }
+
+  .controls {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .game-page {
+    width: min(100% - 28px, 940px);
+    padding: 14px 0 18px;
+  }
+
+  .game-header {
+    padding-bottom: 10px;
+  }
+
+  .game-layout {
+    gap: 24px;
+    align-items: flex-start;
+    padding-top: 14px;
+  }
+
+  .board-wrap {
+    width: min(400px, 50vw);
+    padding: 8px;
+  }
+
+  .board-hint {
+    display: none;
+  }
+
+  .side-panel {
+    width: 205px;
+    padding-top: 0;
+  }
+
+  .stat {
+    padding: 8px 0;
+  }
+
+  .difficulty {
+    padding: 10px 0;
+  }
+
+  .controls {
+    display: none;
+  }
+}

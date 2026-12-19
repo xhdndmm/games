@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="见缝插针：在旋转圆盘的空隙转到发射线时点击发射针，插中既有针就结束，越插越快还会反向旋转。" />
+    <title>见缝插针 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="needles">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 25</p>
+            <h1>见缝插针</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="400" height="600" aria-label="见缝插针游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">见缝插针</strong>
+            <span id="overlay-copy">点击画面或按空格发射针，针会插在圆盘下方。等圆盘的空隙转到下方时再发射，撞到已有的针就结束了。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已插针数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最高纪录</span><strong id="best">0</strong></div>
+          <div class="stat"><span>当前转速</span><strong id="speed">1.0×</strong></div>
+          <div class="difficulty">
+            <span>难度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="难度">
+              <button class="difficulty-button" data-level="easy" type="button">慢速</button>
+              <button class="difficulty-button active" data-level="normal" type="button">标准</button>
+              <button class="difficulty-button" data-level="hard" type="button">极速</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击 / 触屏 或 空格 发射一根针</p>
+            <p>针只会插在圆盘正下方</p>
+            <p>每插 6 根，圆盘会反向并加速</p>
+            <p>撞到任意一根已有的针即结束</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="水果合成：投放小水果，两个相同水果碰到一起会合成更大的水果，堆过顶部警戒线就结束。" />
+    <title>水果合成 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="fruit">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 23</p>
+            <h1>水果合成</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="420" height="620" aria-label="水果合成游戏区域"></canvas>
+          <p class="board-hint" id="board-hint">移动指针选位置，松手或点击投放水果。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">水果合成</strong>
+            <span id="overlay-copy">投放水果，两个相同的水果碰到一起会合成更大的水果。水果堆过顶部警戒线超过一小会儿就结束了。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">0</strong></div>
+          <div class="stat"><span>下一个</span><strong id="next" class="next-fruit">🍒</strong></div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>移动鼠标 / 手指对准位置后投放</p>
+            <p>← → 移动，空格投放</p>
+            <p>相同水果相碰会合成高一级水果</p>
+            <p>合成越大水果分数越高</p>
+            <p>水果越过顶部虚线超过约 1.5 秒即结束</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

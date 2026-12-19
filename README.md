@@ -27,6 +27,10 @@
 - 连连看
 - 纸牌接龙（Klondike）
 - 24点
+- 小鸟冲冲（Flappy）
+- 水果合成（Suika）
+- 黑白棋（Reversi）
+- 见缝插针（Aa）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)
