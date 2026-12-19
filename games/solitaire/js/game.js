@@ -307,7 +307,7 @@ function render() {
         10 + order,
         selection && selection.type === "waste" && order === visible.length - 1,
       );
-      el.addEventListener("click", onWasteClick);
+      if (order === visible.length - 1) el.addEventListener("click", onWasteClick);
       boardEl.appendChild(el);
     });
   }

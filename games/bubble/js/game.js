@@ -291,7 +291,7 @@ function removeFloating() {
     }
   }
   if (dropped > 0) {
-    score += dropped * 5;
+    score += dropped * 20;
     updateBest();
     beep(740, 0.09, "triangle", 0.04, 520);
   }
@@ -330,6 +330,17 @@ function snapFlying() {
   if (cluster.length >= 3) {
     popCells(cluster);
     removeFloating();
+  }
+
+  // 棋盘上已不存在的颜色不再出现在待发射队列里，避免出现永远无法配对的颜色
+  const colorsOnBoard = presentColors();
+  if (colorsOnBoard.length) {
+    if (!colorsOnBoard.includes(currentColor)) {
+      currentColor = colorsOnBoard[Math.floor(Math.random() * colorsOnBoard.length)];
+    }
+    if (!colorsOnBoard.includes(nextColor)) {
+      nextColor = colorsOnBoard[Math.floor(Math.random() * colorsOnBoard.length)];
+    }
   }
 
   remaining = countRemaining();

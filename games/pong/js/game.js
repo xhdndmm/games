@@ -22,7 +22,7 @@ const MODES = {
 };
 
 const STATS_KEY = "playground-pong-stats";
-const WIN_SCORE = 7;
+const WIN_SCORE = 11; // 标准乒乓：先到 11 分且领先 2 分获胜
 const PADDLE = { w: 14, h: 86, margin: 30 };
 const BALL_R = 8;
 
@@ -238,7 +238,8 @@ function point(who) {
     beep(180, 0.22, "sawtooth", 0.05, 90);
   }
   updateScoreboard();
-  if (playerScore >= WIN_SCORE || aiScore >= WIN_SCORE) {
+  const lead = Math.abs(playerScore - aiScore);
+  if (Math.max(playerScore, aiScore) >= WIN_SCORE && lead >= 2) {
     end();
     return;
   }
@@ -458,7 +459,7 @@ modeButtons.forEach((button) => {
     aiScore = 0;
     updateScoreboard();
     overlayTitle.textContent = "弹球对战";
-    overlayCopy.textContent = `${WIN_SCORE} 分制 · ${button.textContent}难度。\n上下移动挡板接住小球，先拿 ${WIN_SCORE} 分获胜。`;
+    overlayCopy.textContent = `${WIN_SCORE} 分制（需领先 2 分）· ${button.textContent}难度。\n上下移动挡板接住小球，先拿 ${WIN_SCORE} 分且领先 2 分获胜。`;
     startButton.textContent = "开始比赛";
     overlay.hidden = false;
     render();

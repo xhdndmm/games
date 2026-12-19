@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="theme-color" content="#f7f8f3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="弹球对战：控制左侧挡板，和电脑来一场先到 7 分的乒乓球对决。" />
+    <meta name="description" content="弹球对战：控制左侧挡板，和电脑来一场先到 11 分且领先 2 分的乒乓球对决。" />
     <title>弹球对战 · 游乐场</title>
     <link rel="stylesheet" href="./css/style.css" />
     <link rel="stylesheet" href="../../assets/mobile.css" />
@@ -29,7 +29,7 @@
           <canvas id="board" width="800" height="480" aria-label="弹球对战游戏区域"></canvas>
           <div class="overlay" id="overlay">
             <strong id="overlay-title">弹球对战</strong>
-            <span id="overlay-copy">上下移动挡板接住小球，先拿 7 分获胜。</span>
+            <span id="overlay-copy">上下移动挡板接住小球，先到 11 分且领先 2 分获胜。</span>
             <button id="start" type="button">开始比赛</button>
           </div>
         </div>
@@ -39,7 +39,7 @@
             <span class="divider">:</span>
             <div class="side"><span>电脑</span><strong id="ai-score">0</strong></div>
           </div>
-          <div class="stat"><span>目标</span><strong>7 分</strong></div>
+          <div class="stat"><span>目标</span><strong>11 分</strong></div>
           <div class="stat"><span>连胜</span><strong id="streak">0</strong></div>
           <div class="stat"><span>总胜场</span><strong id="wins">0</strong></div>
           <div class="difficulty">

@@ -30,7 +30,7 @@
           <p class="board-hint" id="board-hint">移动指针选位置，松手或点击投放水果。</p>
           <div class="overlay" id="overlay">
             <strong id="overlay-title">水果合成</strong>
-            <span id="overlay-copy">投放水果，两个相同的水果碰到一起会合成更大的水果。水果堆过顶部警戒线超过一小会儿就结束了。</span>
+            <span id="overlay-copy">投放水果（只会出现最小的五种），两个相同的水果碰到一起会合成下一级水果，从樱桃一路合成大西瓜；两个大西瓜相碰会一起消失。水果堆过顶部警戒线超过约 1.5 秒就结束了。</span>
             <button id="start" type="button">开始游戏</button>
           </div>
         </div>
@@ -45,7 +45,8 @@
             <span>操作说明</span>
             <p>移动鼠标 / 手指对准位置后投放</p>
             <p>← → 移动，空格投放</p>
-            <p>相同水果相碰会合成高一级水果</p>
+            <p>只会投放最小的五种水果</p>
+            <p>相同水果相碰会合成下一级水果（共 11 级）</p>
             <p>合成越大水果分数越高</p>
             <p>水果越过顶部虚线超过约 1.5 秒即结束</p>
           </div>

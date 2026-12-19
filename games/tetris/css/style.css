@@ -32,11 +32,13 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.07em; }
 .overlay span { color: #c1d0ca; font-size: 12px; }
 .overlay button { margin-top: 8px; padding: 11px 22px; color: var(--ink); background: var(--lime); border: 0; border-radius: 3px; font-weight: 800; }
 .side-panel { width: 190px; }
-.stat, .next-box, .controls { padding: 17px 0; border-bottom: 1px solid var(--line); }
+.stat, .preview-row, .controls { padding: 17px 0; border-bottom: 1px solid var(--line); }
 .stat { display: flex; align-items: end; justify-content: space-between; }
-.stat span, .next-box > span, .controls > span { color: var(--muted); font-size: 12px; }
+.stat span, .preview-box > span, .controls > span { color: var(--muted); font-size: 12px; }
 .stat strong { font-family: Manrope, sans-serif; font-size: 29px; }
-.next-box canvas { display: block; margin: 14px auto 3px; }
+.preview-row { display: flex; gap: 10px; }
+.preview-box { flex: 1; text-align: center; }
+.preview-box canvas { display: block; width: 100%; max-width: 86px; height: auto; margin: 10px auto 2px; }
 .controls { margin-top: 20px; }
 .controls p { margin: 10px 0 0; color: var(--muted); font-family: Manrope, sans-serif; font-size: 11px; }
 
@@ -91,8 +93,9 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.07em; }
   .side-panel { display: grid; width: min(100%, 340px); grid-template-columns: 1fr 1fr; gap: 0 24px; }
   .pad { display: block; order: 1; grid-column: span 2; }
   .stat { order: 2; }
-  .next-box { display: flex; order: 3; grid-column: span 2; gap: 14px; align-items: center; justify-content: center; }
-  .next-box canvas { width: 96px; height: 80px; margin: 0; }
+  .preview-row { order: 3; grid-column: span 2; display: flex; gap: 14px; align-items: center; justify-content: center; padding: 8px 0; }
+  .preview-box { flex: 0 0 auto; }
+  .preview-box canvas { width: 96px; height: 80px; margin: 0 auto; }
   .controls { display: none; }
 }
 
@@ -109,8 +112,8 @@ h1 { margin: 0; font-size: 25px; letter-spacing: -.07em; }
   .side-panel { display: grid; width: 210px; grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .stat { padding: 8px 0; }
   .stat strong { font-size: 20px; }
-  .next-box { display: flex; grid-column: span 2; gap: 14px; align-items: center; padding: 8px 0; }
-  .next-box canvas { width: 72px; height: 60px; margin: 0; }
+  .preview-row { display: flex; grid-column: span 2; gap: 14px; align-items: center; justify-content: center; padding: 8px 0; }
+  .preview-box canvas { width: 72px; height: 60px; margin: 0 auto; }
   .pad { display: block; grid-column: span 2; margin-top: 10px; }
   .pad button { height: 42px; font-size: 18px; }
   .controls { display: none; }

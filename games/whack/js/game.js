@@ -281,6 +281,7 @@ function pop(index, text, bad) {
 
 function end() {
   state = "over";
+  moles.forEach(resetMole);
   const best = readBest();
   const isNewBest = score > best;
   if (isNewBest) saveBest(score);

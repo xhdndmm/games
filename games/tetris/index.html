@@ -35,26 +35,35 @@
         <aside class="side-panel">
           <div class="stat"><span>分数</span><strong id="score">0</strong></div>
           <div class="stat"><span>消行</span><strong id="lines">0</strong></div>
-          <div class="next-box">
-            <span>下一个</span>
-            <canvas id="next" width="120" height="100"></canvas>
+          <div class="stat"><span>等级</span><strong id="level">1</strong></div>
+          <div class="preview-row">
+            <div class="preview-box">
+              <span>暂存</span>
+              <canvas id="hold" width="120" height="100"></canvas>
+            </div>
+            <div class="preview-box">
+              <span>下一个</span>
+              <canvas id="next" width="120" height="100"></canvas>
+            </div>
           </div>
           <div class="controls">
             <span>操作说明</span>
-            <p>← → 移动</p>
-            <p>↑ 旋转</p>
-            <p>↓ 加速下落</p>
-            <p>空格 直接落下</p>
+            <p>← → 移动 · ↓ 软降</p>
+            <p>↑ / X 顺时针 · Z 逆时针</p>
+            <p>空格 硬降 · C / Shift 暂存</p>
+            <p>7-bag · SRS 踢墙 · 落地锁定延迟</p>
           </div>
           <div class="pad" aria-label="触屏操作">
             <div class="pad-row">
-              <button data-action="rotate" type="button" aria-label="旋转">↻<small>旋转</small></button>
-              <button data-action="drop" type="button" aria-label="直接落下">⤓<small>落下</small></button>
+              <button data-action="ccw" type="button" aria-label="逆时针旋转">↺<small>逆转</small></button>
+              <button data-action="rotate" type="button" aria-label="顺时针旋转">↻<small>旋转</small></button>
+              <button data-action="hold" type="button" aria-label="暂存方块">C<small>暂存</small></button>
             </div>
             <div class="pad-row">
               <button data-action="left" type="button" aria-label="向左移动">←</button>
               <button data-action="down" type="button" aria-label="加速下落">↓</button>
               <button data-action="right" type="button" aria-label="向右移动">→</button>
+              <button data-action="drop" type="button" aria-label="直接落下">⤓</button>
             </div>
           </div>
         </aside>

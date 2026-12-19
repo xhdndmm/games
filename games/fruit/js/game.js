@@ -22,16 +22,20 @@ const DROP_Y = 46;
 const GRAVITY = 1700;
 const BEST_KEY = "playground-fruit-best";
 
+// 完整 11 级水果链（樱桃 → 草莓 → 葡萄 → 柑橘 → 柿子 → 苹果 → 梨 → 桃 → 菠萝 → 哈密瓜 → 西瓜）
+// 合成得分采用官方三角形的序列：1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66
 const FRUITS = [
-  { r: 16, emoji: "🍒", color: "#e2574c", light: "#f6a49d", dark: "#b5382f", score: 1 },
-  { r: 22, emoji: "🍓", color: "#e8556d", light: "#f7a7b3", dark: "#c03550", score: 3 },
-  { r: 29, emoji: "🍇", color: "#8c5ad6", light: "#c3a5ee", dark: "#6239a8", score: 6 },
-  { r: 37, emoji: "🍊", color: "#f39c2b", light: "#fbd28c", dark: "#c87410", score: 10 },
-  { r: 46, emoji: "🍎", color: "#e0453d", light: "#f49a94", dark: "#a82a24", score: 15 },
-  { r: 56, emoji: "🍐", color: "#b9d34a", light: "#dcec9a", dark: "#84a124", score: 21 },
-  { r: 67, emoji: "🍑", color: "#f28b6b", light: "#fac4b3", dark: "#c65a3a", score: 28 },
-  { r: 79, emoji: "🍍", color: "#e8c33a", light: "#f6e29a", dark: "#b58f1b", score: 36 },
-  { r: 92, emoji: "🍉", color: "#3fa65a", light: "#95dba8", dark: "#267f3c", score: 55 },
+  { r: 14, emoji: "🍒", color: "#e2574c", light: "#f6a49d", dark: "#b5382f", score: 1 },
+  { r: 19, emoji: "🍓", color: "#e8556d", light: "#f7a7b3", dark: "#c03550", score: 3 },
+  { r: 25, emoji: "🍇", color: "#8c5ad6", light: "#c3a5ee", dark: "#6239a8", score: 6 },
+  { r: 32, emoji: "🍊", color: "#f39c2b", light: "#fbd28c", dark: "#c87410", score: 10 },
+  { r: 40, emoji: "🍅", color: "#ef6c3a", light: "#f9b08c", dark: "#b9441d", score: 15 },
+  { r: 49, emoji: "🍎", color: "#e0453d", light: "#f49a94", dark: "#a82a24", score: 21 },
+  { r: 58, emoji: "🍐", color: "#b9d34a", light: "#dcec9a", dark: "#84a124", score: 28 },
+  { r: 68, emoji: "🍑", color: "#f28b6b", light: "#fac4b3", dark: "#c65a3a", score: 36 },
+  { r: 79, emoji: "🍍", color: "#e8c33a", light: "#f6e29a", dark: "#b58f1b", score: 45 },
+  { r: 91, emoji: "🍈", color: "#9ed36a", light: "#d2ecb0", dark: "#6a9d3c", score: 55 },
+  { r: 104, emoji: "🍉", color: "#3fa65a", light: "#95dba8", dark: "#267f3c", score: 66 },
 ];
 
 let fruits = [];
@@ -89,7 +93,8 @@ function updateHud() {
 }
 
 function randomDropLevel() {
-  const pool = [0, 0, 0, 1, 1, 1, 2, 2, 3];
+  // 官方规则：只会投放最小的五种水果（樱桃到柿子）
+  const pool = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4];
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -173,7 +178,7 @@ function mergeFruits(i, j) {
 
   let gained;
   if (a.level >= maxLevel) {
-    // 两个大西瓜一起消失
+    // 两个大西瓜一起消失（双西瓜），得 66 分
     gained = FRUITS[maxLevel].score;
     spawnSparks(mx, my, FRUITS[maxLevel].color, 22);
   } else {
