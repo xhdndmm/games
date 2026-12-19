@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="纸牌接龙：经典 Klondike 接龙，支持抽 1 张 / 抽 3 张、撤销、自动收牌、计时与最佳成绩。" />
+    <title>纸牌接龙 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="solitaire">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 20</p>
+            <h1>纸牌接龙</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新发牌</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board-scaler" id="scaler">
+            <div class="board" id="board" aria-label="纸牌接龙牌桌"></div>
+          </div>
+          <p class="board-hint" id="board-hint">点击牌堆翻牌；点击一张牌，再点目标列或收牌区移动。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">纸牌接龙</strong>
+            <span id="overlay-copy">把四种花色从 A 到 K 收进上方四个收牌区。下方牌列按红黑交替、点数递减排列，空列只能放 K。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>用时</span><strong id="timer">0:00</strong></div>
+          <div class="stat"><span>最佳用时</span><strong id="best">--</strong></div>
+          <div class="difficulty">
+            <span>抽牌方式</span>
+            <div class="difficulty-selector" id="draw-picker" aria-label="抽牌方式">
+              <button class="difficulty-button active" data-draw="1" type="button">抽 1 张</button>
+              <button class="difficulty-button" data-draw="3" type="button">抽 3 张</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="undo" type="button">撤销 U</button>
+            <button id="collect" type="button">自动收牌 A</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击牌堆翻牌，牌堆空了可循环废牌</p>
+            <p>点击一张牌，再点目标牌列或收牌区</p>
+            <p>牌列按红黑交替、点数递减排列</p>
+            <p>空列只能放 K，收牌区按 A→K 同花色</p>
+            <p>U 撤销 · A 自动收牌</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

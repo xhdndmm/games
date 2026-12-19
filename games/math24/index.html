@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="24点：用四个数字各一次，通过加减乘除和括号算出 24，支持 1-9 与 1-13 两档数字范围。" />
+    <title>24点 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="math24">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 21</p>
+            <h1>24点</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="cards24" id="numbers" aria-label="四个数字"></div>
+          <label class="sr-only" for="expr">输入算式</label>
+          <input id="expr" class="expr" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="用四个数字和 + − × ÷ ( ) 写出算式，如 (3+3)*(2+2)" />
+          <div class="keypad" id="keypad">
+            <button type="button" data-insert="(">(</button>
+            <button type="button" data-insert=")">)</button>
+            <button type="button" id="backspace" aria-label="退格">⌫</button>
+            <button type="button" id="clear">清空</button>
+            <button type="button" data-insert="+">+</button>
+            <button type="button" data-insert="-">−</button>
+            <button type="button" data-insert="*">×</button>
+            <button type="button" data-insert="/">÷</button>
+            <button type="button" id="submit" class="submit">提交算式</button>
+          </div>
+          <p class="feedback" id="feedback" aria-live="polite">把四个数字各用一次，用 + − × ÷ 和括号算出 24。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">24点</strong>
+            <span id="overlay-copy">用给出的四个数字各一次，通过加、减、乘、除和括号算出 24。可以点击数字和运算符，也可以直接用键盘输入算式。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已解出</span><strong id="solved">0</strong></div>
+          <div class="stat"><span>当前连对</span><strong id="streak">0</strong></div>
+          <div class="stat"><span>最佳连对</span><strong id="best">0</strong></div>
+          <div class="difficulty">
+            <span>数字范围</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="数字范围">
+              <button class="difficulty-button active" data-level="easy" type="button">1-9</button>
+              <button class="difficulty-button" data-level="hard" type="button">1-13</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="hint" type="button">提示 H</button>
+            <button id="skip" type="button">换一题 N</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>四个数字必须各用一次，不能拼接</p>
+            <p>只允许 + − × ÷ 和括号</p>
+            <p>允许出现分数中间结果，如 8÷(3−8÷3)</p>
+            <p>结果恰好等于 24 即算答对</p>
+            <p>换一题或看提示会打断连对</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

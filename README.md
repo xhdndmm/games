@@ -23,6 +23,10 @@
 - 数字华容道（15-Puzzle）
 - 别踩白块（Piano Tiles）
 - 围棋（中国规则 · 数子法 · 9/13/19 路 · 人机三档强度）
+- 数独
+- 连连看
+- 纸牌接龙（Klondike）
+- 24点
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

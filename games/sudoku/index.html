@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="数独：经典 9×9 数独，支持简单/普通/困难三档难度、铅笔笔记、提示与计时，每局唯一解。" />
+    <title>数独 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="sudoku">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 18</p>
+            <h1>数独</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="sudoku" id="board" aria-label="数独棋盘"></div>
+          <div class="pad sudoku-pad" id="pad" aria-label="数字键盘"></div>
+          <p class="board-hint" id="board-hint">点击格子后输入数字，每行、每列、每宫 1-9 各一次。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">数独</strong>
+            <span id="overlay-copy">九行九列九宫，1 到 9 各出现一次。填满整个棋盘即可过关，每道题都保证只有唯一解。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>用时</span><strong id="timer">0:00</strong></div>
+          <div class="stat"><span>提示次数</span><strong id="hints-used">0</strong></div>
+          <div class="stat"><span>最佳用时</span><strong id="best">--</strong></div>
+          <div class="difficulty">
+            <span>难度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="难度选择">
+              <button class="difficulty-button" data-level="easy" type="button">简单</button>
+              <button class="difficulty-button active" data-level="normal" type="button">普通</button>
+              <button class="difficulty-button" data-level="hard" type="button">困难</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="notes" type="button" aria-pressed="false">笔记：关</button>
+            <button id="hint" type="button">提示 H</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击格子，再点下方数字或按 1-9</p>
+            <p>方向键移动选择，空格或删除键擦除</p>
+            <p>笔记模式下可标记候选数</p>
+            <p>错误数字会标红，提示会填入正确答案</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

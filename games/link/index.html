@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="连连看：点击两个相同图案，连线拐弯不超过两次即可消除，支持 6×8 与 8×10 棋盘、提示与重排。" />
+    <title>连连看 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="link">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 19</p>
+            <h1>连连看</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="stage" id="stage">
+            <div class="board" id="board" aria-label="连连看棋盘"></div>
+            <svg class="link-lines" id="lines" aria-hidden="true"></svg>
+          </div>
+          <p class="board-hint" id="board-hint">点击两个相同图案，连线拐弯不超过 2 次即可消除。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">连连看</strong>
+            <span id="overlay-copy">找出两个相同图案，用不超过两个拐角的线连起来，就可以把它们消除。全部消完即过关。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>剩余</span><strong id="remaining">0</strong></div>
+          <div class="stat"><span>用时</span><strong id="timer">0:00</strong></div>
+          <div class="stat"><span>最佳用时</span><strong id="best">--</strong></div>
+          <div class="stat"><span>重排次数</span><strong id="shuffles">0</strong></div>
+          <div class="difficulty">
+            <span>棋盘</span>
+            <div class="difficulty-selector" id="size-picker" aria-label="棋盘大小">
+              <button class="difficulty-button active" data-size="easy" type="button">6×8</button>
+              <button class="difficulty-button" data-size="normal" type="button">8×10</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="hint" type="button">提示 H</button>
+            <button id="shuffle" type="button">重排 R</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击两个相同图案即可配对</p>
+            <p>连线最多允许两个拐角，可绕棋盘外侧</p>
+            <p>无解时会自动重排，也可手动重排</p>
+            <p>H 提示 · R 重排</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
