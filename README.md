@@ -31,6 +31,10 @@
 - 水果合成（Suika）
 - 黑白棋（Reversi）
 - 见缝插针（Aa）
+- 接水管（Pipes）
+- 二十一点（Blackjack）
+- 泡泡龙（Bubble Shooter）
+- 西洋跳棋（Checkers）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

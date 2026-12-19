@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="西洋跳棋（English draughts）：黑先白后，斜走吃子必须吃，连跳到底，升王后可以后退，支持双人对弈与三档电脑对手。" />
+    <title>西洋跳棋 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="checkers">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 29</p>
+            <h1>西洋跳棋</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="西洋跳棋棋盘"></div>
+          <p class="board-hint" id="board-hint">黑方先行。点击棋子，再点目标格；有吃子时必须吃，连跳要继续。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">西洋跳棋</strong>
+            <span id="overlay-copy">黑先白后，只走深色格。普通棋子向前斜走一格；跳过相邻敌子落到空格即可吃掉它。有吃子机会时必须吃，连跳要一直跳到不能再跳。到达对方底线升为王，王可以前后移动。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="turn-row">
+            <span class="stone-dot black" id="turn-dot" aria-hidden="true"></span>
+            <strong id="turn-text">准备开始</strong>
+            <span id="move-no">第 1 步</span>
+          </div>
+          <div class="stat"><span>黑子</span><strong id="black-count">12</strong></div>
+          <div class="stat"><span>白子</span><strong id="white-count">12</strong></div>
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="difficulty">
+            <span>对手</span>
+            <div class="difficulty-selector" id="mode-picker" aria-label="对弈模式">
+              <button class="difficulty-button active" data-mode="pvp" type="button">双人对弈</button>
+              <button class="difficulty-button" data-mode="ai" type="button">人机对战</button>
+            </div>
+          </div>
+          <div class="difficulty" id="ai-level-row" hidden>
+            <span>电脑强度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="电脑强度">
+              <button class="difficulty-button" data-level="easy" type="button">入门</button>
+              <button class="difficulty-button active" data-level="normal" type="button">标准</button>
+              <button class="difficulty-button" data-level="hard" type="button">进阶</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="undo" type="button">悔棋 U</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>黑先白后，只在深色格斜走</p>
+            <p>跳过相邻敌子到空格即可吃子</p>
+            <p>有吃子时必须吃，连跳不能停</p>
+            <p>到达对方底线升王，可前后走</p>
+            <p>对方无子或无棋可走即获胜</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

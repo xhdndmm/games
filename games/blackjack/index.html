@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="二十一点：和庄家比点数，尽量接近 21 点又不超过；支持要牌、停牌、双倍，黑杰克 3:2。" />
+    <title>二十一点 · 游乐场</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="blackjack">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 27</p>
+            <h1>二十一点</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="table">
+            <div class="hand-head">
+              <span>庄家</span>
+              <strong id="dealer-value">--</strong>
+            </div>
+            <div class="hand" id="dealer-hand"></div>
+            <div class="table-divider"></div>
+            <div class="hand-head">
+              <span>你</span>
+              <strong id="player-value">--</strong>
+            </div>
+            <div class="hand" id="player-hand"></div>
+          </div>
+          <p class="board-hint" id="board-hint">选择下注金额开始一局。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">二十一点</strong>
+            <span id="overlay-copy">和庄家比点数，尽量接近 21 点又不要超过。A 可算 1 或 11，J/Q/K 算 10。要牌、停牌，首两张牌还可以双倍；黑杰克赔 3:2，庄家在 17 点（含软 17）停牌。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>筹码</span><strong id="chips">100</strong></div>
+          <div class="stat"><span>胜 / 负 / 和</span><strong id="record">0 / 0 / 0</strong></div>
+          <div class="bet-panel" id="bet-panel">
+            <span>下注</span>
+            <div class="bet-buttons">
+              <button type="button" data-bet="10">10</button>
+              <button type="button" data-bet="25">25</button>
+              <button type="button" data-bet="50">50</button>
+            </div>
+          </div>
+          <div class="play-actions" id="play-actions" hidden>
+            <button id="hit" type="button">要牌 H</button>
+            <button id="stand" type="button">停牌 S</button>
+            <button id="double" type="button">双倍 D</button>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>A 算 1 或 11，J/Q/K 算 10</p>
+            <p>庄家 17 点及以上必须停牌（含软 17）</p>
+            <p>爆牌立即输；首两张牌可双倍</p>
+            <p>黑杰克（A+10）赔 3:2，平局退回下注</p>
+            <p>本作不含分牌、保险与投降</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
