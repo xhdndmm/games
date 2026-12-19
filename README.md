@@ -64,5 +64,21 @@ python3 tools/generate_sitemap.py
 脚本会扫描首页与`games/*/index.html`，自动读取`CNAME`中的域名，生成`sitemap.xml`（含`lastmod`）并确保`robots.txt`指向它。
 常用参数：`--base-url` 指定域名、`--dry-run` 只预览、`--output` 指定输出路径、`--check` 校验是否最新（可用于 CI）。
 
+### 自动检查并更新 sitemap
+仓库内置 GitHub Actions 工作流 `.github/workflows/update-sitemap.yml`：
+
+- `main` 分支每次收到推送（以及手动 `workflow_dispatch`）时自动运行
+- 检出完整 git 历史（`lastmod` 取自每个页面最后一次提交时间）
+- 执行 `python3 tools/generate_sitemap.py`
+- 若 `sitemap.xml` 或 `robots.txt` 有变化，由 `github-actions[bot]` 提交并推送回 `main`，提交信息带 `[skip ci]` 以避免循环触发
+- 若推送时远端已有新提交，会自动 rebase 后重新生成并重试，最多 3 次
+- 工作流需要 `contents: write` 权限；如果仓库开启了分支保护，请允许 Actions 推送 `main`
+
+本地想只检查不提交，仍可运行：
+
+```bash
+python3 tools/generate_sitemap.py --check
+```
+
 ## 许可证
 [MIT](./LICENSE)
