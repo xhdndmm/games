@@ -56,7 +56,15 @@
             <span>对手</span>
             <div class="difficulty-selector" id="mode-picker" aria-label="对弈模式">
               <button class="difficulty-button active" data-mode="pvp" type="button">双人对弈</button>
-              <button class="difficulty-button" data-mode="ai" type="button">入门电脑</button>
+              <button class="difficulty-button" data-mode="ai" type="button">人机对战</button>
+            </div>
+          </div>
+          <div class="difficulty" id="ai-level-row" hidden>
+            <span>电脑强度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="电脑强度">
+              <button class="difficulty-button" data-level="easy" type="button">入门</button>
+              <button class="difficulty-button active" data-level="normal" type="button">标准</button>
+              <button class="difficulty-button" data-level="hard" type="button">进阶</button>
             </div>
           </div>
           <div class="scoring" id="scoring" hidden>
@@ -83,6 +91,7 @@
             <p>气尽提子，禁止自杀与全局同形再现</p>
             <p>连续两次停一手进入数子阶段</p>
             <p>中国规则：子空皆地，黑贴 7.5 目</p>
+            <p>人机模式可选入门 / 标准 / 进阶</p>
             <p>U 悔棋 · P 停一手 · 空格开始</p>
           </div>
         </aside>

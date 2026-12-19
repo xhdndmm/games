@@ -29,7 +29,8 @@ button {
 
 .overlay[hidden],
 .scoring[hidden],
-.actions[hidden] {
+.actions[hidden],
+.difficulty[hidden] {
   display: none;
 }
 

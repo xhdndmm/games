@@ -27,6 +27,8 @@ const resignButton = document.querySelector("#resign");
 const soundButton = document.querySelector("#sound");
 const sizeButtons = document.querySelectorAll("#size-picker .difficulty-button");
 const modeButtons = document.querySelectorAll("#mode-picker .difficulty-button");
+const aiLevelRow = document.querySelector("#ai-level-row");
+const levelButtons = document.querySelectorAll("#level-picker .difficulty-button");
 
 const EMPTY = 0;
 const BLACK = 1;
@@ -59,6 +61,7 @@ let passCount = 0;
 let moveCount = 0;
 let state = "ready"; // ready / playing / scoring / over
 let mode = "pvp"; // pvp / ai
+let aiLevel = "normal"; // easy / normal / hard
 let hover = -1;
 let currentScore = { black: 0, white: 0 };
 let soundOn = true;
@@ -450,6 +453,22 @@ function restoreHistory(entry) {
   moveCount = entry.moveCount;
 }
 
+function readyOverlayCopy() {
+  const base = "中国规则 · 数子法 · 黑贴 7.5 目。黑先白后，气尽提子，禁止自杀与全局同形再现。";
+  if (mode !== "ai") return base;
+  return `${base}\n人机模式：你执黑先行，电脑执白（强度：${AI_LEVELS[aiLevel].label}）。`;
+}
+
+function updateModeUI() {
+  modeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.mode === mode);
+  });
+  aiLevelRow.hidden = mode !== "ai";
+  levelButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.level === aiLevel);
+  });
+}
+
 function newGame(autoStart = true) {
   aiToken += 1;
   clearTimeout(aiTimer);
@@ -477,13 +496,12 @@ function newGame(autoStart = true) {
     overlay.hidden = true;
   } else {
     overlayTitle.textContent = "围棋";
-    overlayCopy.textContent =
-      "中国规则 · 数子法 · 黑贴 7.5 目。黑先白后，气尽提子，禁止自杀与全局同形再现。" +
-      (mode === "ai" ? "\n人机模式：你执黑先行，电脑执白。" : "");
+    overlayCopy.textContent = readyOverlayCopy();
     startButton.textContent = "开始对局";
     overlay.hidden = false;
   }
 
+  updateModeUI();
   updateAll();
 }
 
@@ -587,6 +605,51 @@ function resign() {
 }
 
 /* ---------- 数子 ---------- */
+function scanTerritory(target) {
+  const total = size * size;
+  const owner = new Int8Array(total);
+  const visited = new Uint8Array(total);
+  let blackTerritory = 0;
+  let whiteTerritory = 0;
+
+  for (let start = 0; start < total; start += 1) {
+    if (target[start] !== EMPTY || visited[start]) continue;
+
+    const region = [];
+    const stack = [start];
+    visited[start] = 1;
+    let touchesBlack = false;
+    let touchesWhite = false;
+
+    while (stack.length) {
+      const point = stack.pop();
+      region.push(point);
+      for (const next of adj[point]) {
+        if (target[next] === EMPTY) {
+          if (!visited[next]) {
+            visited[next] = 1;
+            stack.push(next);
+          }
+        } else if (target[next] === BLACK) {
+          touchesBlack = true;
+        } else {
+          touchesWhite = true;
+        }
+      }
+    }
+
+    if (touchesBlack && !touchesWhite) {
+      blackTerritory += region.length;
+      for (const point of region) owner[point] = BLACK;
+    } else if (touchesWhite && !touchesBlack) {
+      whiteTerritory += region.length;
+      for (const point of region) owner[point] = WHITE;
+    }
+  }
+
+  return { owner, blackTerritory, whiteTerritory };
+}
+
 function computeScore() {
   const total = size * size;
   const scoring = board.slice();
@@ -599,53 +662,16 @@ function computeScore() {
     else if (scoring[i] === WHITE) whiteStones += 1;
   }
 
-  territory.fill(0);
-  const visited = new Uint8Array(total);
-  let blackTerritory = 0;
-  let whiteTerritory = 0;
-
-  for (let start = 0; start < total; start += 1) {
-    if (scoring[start] !== EMPTY || visited[start]) continue;
-
-    const region = [];
-    const stack = [start];
-    visited[start] = 1;
-    let touchesBlack = false;
-    let touchesWhite = false;
-
-    while (stack.length) {
-      const point = stack.pop();
-      region.push(point);
-      for (const next of adj[point]) {
-        if (scoring[next] === EMPTY) {
-          if (!visited[next]) {
-            visited[next] = 1;
-            stack.push(next);
-          }
-        } else if (scoring[next] === BLACK) {
-          touchesBlack = true;
-        } else {
-          touchesWhite = true;
-        }
-      }
-    }
-
-    if (touchesBlack && !touchesWhite) {
-      blackTerritory += region.length;
-      for (const point of region) territory[point] = BLACK;
-    } else if (touchesWhite && !touchesBlack) {
-      whiteTerritory += region.length;
-      for (const point of region) territory[point] = WHITE;
-    }
-  }
+  const scan = scanTerritory(scoring);
+  territory = scan.owner;
 
   currentScore = {
-    black: blackStones + blackTerritory,
-    white: whiteStones + whiteTerritory,
+    black: blackStones + scan.blackTerritory,
+    white: whiteStones + scan.whiteTerritory,
     blackStones,
     whiteStones,
-    blackTerritory,
-    whiteTerritory,
+    blackTerritory: scan.blackTerritory,
+    whiteTerritory: scan.whiteTerritory,
     dead: dead.size,
   };
   return currentScore;
@@ -721,7 +747,19 @@ function showResult(title, copy) {
   overlay.hidden = false;
 }
 
-/* ---------- 入门电脑（执白） ---------- */
+/* ---------- 人机对战（电脑执白） ---------- */
+const AI_LEVELS = {
+  easy: { label: "入门", randomness: 18, dangerWeight: 0, capture: 110, save: 70, atari: 22, territory: 55, opening: 16, topK: 0 },
+  normal: { label: "标准", randomness: 8, dangerWeight: 0, capture: 150, save: 100, atari: 28, territory: 70, opening: 30, topK: 0 },
+  hard: { label: "进阶", randomness: 3, dangerWeight: 130, capture: 170, save: 115, atari: 32, territory: 75, opening: 34, topK: 14 },
+};
+
+const OPENING_POINTS = {
+  9: [[2, 2], [6, 2], [2, 6], [6, 6]],
+  13: [[3, 3], [9, 3], [3, 9], [9, 9]],
+  19: [[3, 3], [15, 3], [3, 15], [15, 15]],
+};
+
 function isOwnEye(target, point, color) {
   for (const neighbor of adj[point]) {
     if (target[neighbor] !== color) return false;
@@ -737,14 +775,34 @@ function isOwnEye(target, point, color) {
   return true;
 }
 
+// 对手下一手最多能提掉多少子（用于进阶强度的安全检查）
+function maxImmediateCapture(target, attackerColor) {
+  const victim = 3 - attackerColor;
+  const total = size * size;
+  const seen = new Set();
+  let maxCaptured = 0;
+
+  for (let i = 0; i < total; i += 1) {
+    if (target[i] !== victim || seen.has(i)) continue;
+    const group = groupInfo(target, i);
+    for (const stone of group.stones) seen.add(stone);
+    if (group.liberties.size !== 1) continue;
+    const liberty = group.liberties.values().next().value;
+    const attempt = computeMove(target, liberty, attackerColor);
+    if (attempt.ok) maxCaptured = Math.max(maxCaptured, attempt.captured);
+  }
+  return maxCaptured;
+}
+
 function chooseAIMove() {
+  const config = AI_LEVELS[aiLevel] || AI_LEVELS.normal;
   const color = WHITE;
   const opponent = BLACK;
   const total = size * size;
-  let best = null;
-  let bestScore = -Infinity;
-  let bestCaptured = 0;
-  let bestTactical = false;
+  const { owner } = scanTerritory(board);
+  const opening = new Set((OPENING_POINTS[size] || []).map(([x, y]) => y * size + x));
+  const last = lastMove >= 0 ? lastMove : Math.floor(total / 2);
+  const candidates = [];
 
   for (let point = 0; point < total; point += 1) {
     if (board[point] !== EMPTY) continue;
@@ -753,72 +811,118 @@ function chooseAIMove() {
     const result = tryLegal(board, point, color, positions);
     if (!result.ok) continue;
 
-    let score = result.captured * 150;
+    const x = point % size;
+    const y = Math.floor(point / size);
+    const after = groupInfo(result.board, point);
 
-    // 自己处于打吃状态的棋块：救
-    const seen = new Set();
+    // 没有提子收益的纯自打吃直接放弃
+    if (after.liberties.size === 1 && result.captured === 0) continue;
+
+    let score = result.captured * config.capture;
+
+    // 救自己处于打吃状态的棋块
+    const seenOwn = new Set();
     let ownAtari = 0;
     for (const neighbor of adj[point]) {
-      if (board[neighbor] === color && !seen.has(neighbor)) {
+      if (board[neighbor] === color && !seenOwn.has(neighbor)) {
         const group = groupInfo(board, neighbor);
-        for (const stone of group.stones) seen.add(stone);
+        for (const stone of group.stones) seenOwn.add(stone);
         if (group.liberties.size === 1) ownAtari += group.stones.length;
       }
     }
-    if (ownAtari) score += ownAtari * 70;
+    let saved = 0;
+    if (ownAtari > 0 && (after.liberties.size >= 2 || result.captured > 0)) {
+      saved = ownAtari;
+      score += saved * config.save;
+    }
+    // 提子后自己只剩一气，可能被回提（倒扑/打劫）
+    if (after.liberties.size === 1 && result.captured > 0) score -= 40;
 
-    const after = groupInfo(result.board, point);
-    // 避免没有收获的自打吃
-    if (after.liberties.size === 1 && result.captured === 0) score -= 90;
     score += Math.min(after.liberties.size, 4) * 4;
 
-    // 打吃对方
-    const oppSeen = new Set();
+    // 打吃 / 分断 / 连接
+    const seenOpp = new Set();
     let oppAtari = 0;
+    let adjacentOppGroups = 0;
+    const ownNeighbors = new Set();
     for (const neighbor of adj[point]) {
-      if (result.board[neighbor] === opponent && !oppSeen.has(neighbor)) {
+      if (result.board[neighbor] === opponent && !seenOpp.has(neighbor)) {
         const group = groupInfo(result.board, neighbor);
-        for (const stone of group.stones) oppSeen.add(stone);
+        for (const stone of group.stones) seenOpp.add(stone);
         if (group.liberties.size === 1) oppAtari += 1;
+        adjacentOppGroups += 1;
+      } else if (result.board[neighbor] === color) {
+        ownNeighbors.add(neighbor);
       }
     }
-    score += oppAtari * 30;
+    score += oppAtari * config.atari;
+    if (adjacentOppGroups >= 2) score += 14;
+    if (ownNeighbors.size >= 2) score += 6;
 
-    // 靠近上一手
-    const last = lastMove >= 0 ? lastMove : Math.floor(total / 2);
-    const distance =
-      Math.abs((point % size) - (last % size)) +
-      Math.abs(Math.floor(point / size) - Math.floor(last / size));
-    score += Math.max(0, 14 - distance) * 1.2;
+    // 靠近上一手（布局阶段少扎堆，中盘更重视战斗）
+    const distance = Math.abs(x - (last % size)) + Math.abs(y - Math.floor(last / size));
+    const proximityWeight = moveCount < size * 2 ? 0.5 : 1.4;
+    score += Math.max(0, 14 - distance) * proximityWeight;
 
-    // 布局偏好三、四线，避免过早下在一线
-    const x = point % size;
-    const y = Math.floor(point / size);
+    // 布局：星位与三、四线，避免过早下在一线
     const edge = Math.min(x, y, size - 1 - x, size - 1 - y);
     if (moveCount < size * 2) {
+      if (opening.has(point)) score += config.opening;
       if (edge === 0) score -= 25;
       if (edge === 1) score -= 6;
-      if (edge === 2 || edge === 3) score += 10;
+      if (edge === 2 || edge === 3) score += 8;
     }
-    if (edge === 0 && result.captured === 0 && !ownAtari) score -= 18;
+    if (edge === 0 && result.captured === 0 && ownAtari === 0) score -= 18;
 
-    score += Math.random() * 6;
+    // 领地意识：不要往自己的空里填子，也不要在残局往对方空里送
+    const regionOwner = owner[point];
+    const inOwnTerritory = regionOwner === color;
+    const inOpponentTerritory = regionOwner === opponent;
+    const tactical = result.captured > 0 || saved > 0;
 
-    if (score > bestScore) {
-      bestScore = score;
-      best = point;
-      bestCaptured = result.captured;
-      bestTactical = ownAtari > 0 || oppAtari > 0;
+    if (inOwnTerritory && !tactical) {
+      score -= config.territory;
+    } else if (inOpponentTerritory && !tactical) {
+      if (moveCount > size * 2) score -= 25;
+    }
+
+    score += Math.random() * config.randomness;
+
+    candidates.push({
+      point,
+      score,
+      captured: result.captured,
+      saved,
+      tactical,
+      selfAtari: after.liberties.size === 1,
+      useful: tactical || (!inOwnTerritory && !(inOpponentTerritory && moveCount > size * 3)),
+      board: result.board,
+    });
+  }
+
+  if (!candidates.length) return null;
+
+  // 进阶强度：检查对手下一手是否能立即提掉我们的棋，避免送吃与倒扑
+  if (config.dangerWeight > 0 && candidates.length > 1) {
+    candidates.sort((left, right) => right.score - left.score);
+    const top = candidates.slice(0, config.topK || 12);
+    for (const candidate of top) {
+      const danger = maxImmediateCapture(candidate.board, opponent);
+      if (danger > 0) candidate.score -= danger * config.dangerWeight;
     }
   }
 
-  if (best == null) return null;
-  // 对方停一手后，没有提子手段就跟着停一手进入数子
-  if (passCount > 0 && bestCaptured === 0) return null;
-  // 官子基本收完、也没有战斗时不再乱填
-  if (moveCount > size * size * 0.65 && bestCaptured === 0 && !bestTactical) return null;
-  if (bestScore < 4 && moveCount > size * 3) return null;
-  return best;
+  let best = null;
+  for (const candidate of candidates) {
+    if (!candidate.useful) continue;
+    if (!best || candidate.score > best.score) best = candidate;
+  }
+  if (!best) return null;
+
+  // 对方停一手后，没有提子或救棋价值就跟着停一手进入数子
+  if (passCount > 0 && !best.tactical) return null;
+  if (best.selfAtari && !best.tactical) return null;
+  return best.point;
 }
 
 function aiMove() {
@@ -935,8 +1039,18 @@ sizeButtons.forEach((button) => {
 modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     mode = button.dataset.mode;
-    modeButtons.forEach((item) => item.classList.toggle("active", item === button));
     newGame(false);
+  });
+});
+
+levelButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    aiLevel = button.dataset.level;
+    updateModeUI();
+    if (state === "ready") {
+      overlayCopy.textContent = readyOverlayCopy();
+    }
+    setHint(`电脑强度：${AI_LEVELS[aiLevel].label}`, false, 1200);
   });
 });
 
