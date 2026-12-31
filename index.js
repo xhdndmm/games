@@ -340,8 +340,34 @@ const emptyState = document.querySelector("#empty-state");
 const gameCount = document.querySelector("#game-count");
 const resultNote = document.querySelector("#result-note");
 const filterButtons = document.querySelectorAll(".filter-button");
+const shuffleButton = document.querySelector("#shuffle-games");
+const heroRandom = document.querySelector("#hero-random");
 
 let activeFilter = "全部";
+
+function shuffle(list) {
+  const array = list.slice();
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+function sameOrder(a, b) {
+  return a.length === b.length && a.every((item, index) => item.path === b[index].path);
+}
+
+function shuffledOrder(previous = games) {
+  let next = shuffle(games);
+  if (sameOrder(next, previous)) {
+    next = next.slice(1).concat(next[0]);
+  }
+  return next;
+}
+
+// 每次打开主页随机展示游戏顺序，筛选/搜索时保持顺序稳定
+let displayOrder = shuffledOrder(games);
 
 function cardTemplate(game, index) {
   const action = game.available
@@ -374,7 +400,7 @@ function cardTemplate(game, index) {
 
 function renderGames() {
   const keyword = searchInput.value.trim().toLowerCase();
-  const visibleGames = games.filter((game) => {
+  const visibleGames = displayOrder.filter((game) => {
     const matchesFilter = activeFilter === "全部" || game.category === activeFilter;
     const searchText = `${game.title} ${game.englishTitle} ${game.description} ${game.tags.join(" ")}`.toLowerCase();
 
@@ -411,6 +437,18 @@ resetSearch.addEventListener("click", () => {
   searchInput.value = "";
   filterButtons.forEach((button) => button.classList.toggle("active", button.dataset.filter === "全部"));
   renderGames();
+});
+
+shuffleButton.addEventListener("click", () => {
+  displayOrder = shuffledOrder(displayOrder);
+  renderGames();
+});
+
+heroRandom.addEventListener("click", () => {
+  const available = games.filter((game) => game.available);
+  if (!available.length) return;
+  const pick = available[Math.floor(Math.random() * available.length)];
+  window.location.href = pick.path;
 });
 
 document.addEventListener("keydown", (event) => {

@@ -35,7 +35,10 @@
             <p class="eyebrow"><span class="pulse"></span> OPEN SOURCE · PLAY FREE</p>
             <h1 id="hero-title">今天，玩点<br /><em>简单的。</em></h1>
             <p class="hero-description">没有下载，没有注册。挑一款喜欢的小游戏，马上开始。</p>
-            <a class="hero-link" href="#games">浏览全部游戏 <span aria-hidden="true">↓</span></a>
+            <div class="hero-actions">
+              <a class="hero-link" href="#games">浏览全部游戏 <span aria-hidden="true">↓</span></a>
+              <button class="hero-random" id="hero-random" type="button">随机玩一款 <span aria-hidden="true">✦</span></button>
+            </div>
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="art-ring ring-one"></div>
@@ -68,7 +71,10 @@
               <button class="filter-button" type="button" data-filter="棋类">棋类</button>
               <button class="filter-button" type="button" data-filter="棋牌">棋牌</button>
             </div>
-            <p class="result-note" id="result-note">探索 33 款小游戏</p>
+            <div class="toolbar-right">
+              <button class="shuffle-button" id="shuffle-games" type="button">换一批 ⇄</button>
+              <p class="result-note" id="result-note">探索 33 款小游戏</p>
+            </div>
           </div>
           <div class="game-grid" id="game-grid"></div>
           <div class="empty-state" id="empty-state" hidden>

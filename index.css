@@ -182,6 +182,13 @@ h1 em {
   line-height: 1.9;
 }
 
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
 .hero-link,
 .text-link {
   display: inline-flex;
@@ -192,6 +199,30 @@ h1 em {
   border-bottom: 2px solid var(--lime);
   font-size: 13px;
   font-weight: 800;
+}
+
+.hero-random {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 17px;
+  color: var(--white);
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.hero-random span {
+  color: var(--lime);
+  font-size: 13px;
+}
+
+.hero-random:hover {
+  background: var(--teal);
+  transform: translateY(-1px);
 }
 
 .hero-link span,
@@ -390,6 +421,26 @@ h2 span {
 .filter-button:hover,
 .filter-button.active {
   color: var(--ink);
+  background: var(--lime);
+  border-color: var(--ink);
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.shuffle-button {
+  padding: 8px 14px;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.shuffle-button:hover {
   background: var(--lime);
   border-color: var(--ink);
 }
@@ -693,8 +744,13 @@ h2 span {
     flex: 0 0 auto;
   }
 
-  .result-note {
+  .toolbar-right {
+    justify-content: space-between;
     margin-top: 15px;
+  }
+
+  .result-note {
+    margin-top: 0;
   }
 
   .game-grid {

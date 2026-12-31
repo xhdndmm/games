@@ -182,6 +182,31 @@ html[data-theme="dark"] .art-label {
   color: #e7eee8;
 }
 
+html[data-theme="dark"] .hero-random {
+  color: #101915;
+  background: #d8f45c;
+}
+
+html[data-theme="dark"] .hero-random span {
+  color: #101915;
+}
+
+html[data-theme="dark"] .hero-random:hover {
+  background: #c9e94d;
+}
+
+html[data-theme="dark"] .shuffle-button {
+  color: #dfe7e1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] .shuffle-button:hover {
+  color: #101915;
+  background: #d8f45c;
+  border-color: #d8f45c;
+}
+
 html[data-theme="dark"] .game-card {
   background: #131d19;
   border-color: #1e2b25;
