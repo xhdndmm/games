@@ -1,0 +1,44 @@
+name: Browser tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-tests:
+    name: ${{ matrix.browser }} on ubuntu-latest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser:
+          - chromium
+          - firefox
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Install Selenium
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install selenium
+
+      - name: Run browser tests (${{ matrix.browser }})
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: python3 tests/browser_tests.py
