@@ -41,4 +41,4 @@ jobs:
       - name: Run browser tests (${{ matrix.browser }})
         env:
           BROWSER: ${{ matrix.browser }}
-        run: python3 tests/browser_tests.py
+        run: python3 tools/browser_tests.py
