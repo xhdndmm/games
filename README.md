@@ -35,6 +35,10 @@
 - 二十一点（Blackjack）
 - 泡泡龙（Bubble Shooter）
 - 西洋跳棋（Checkers）
+- 消消乐（Match 3）
+- 四子棋（Connect Four）
+- 跳一跳（Jump Jump）
+- 数织（Nonogram）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

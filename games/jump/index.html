@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="跳一跳：按住蓄力、松开起跳，在方块之间一路向前，落点越靠近中心得分越高，连续命中中心分数递增。" />
+    <title>跳一跳 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="jump">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 32</p>
+            <h1>跳一跳</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="420" height="600" aria-label="跳一跳游戏区域"></canvas>
+          <p class="board-hint" id="board-hint">按住画面蓄力，松开起跳。落在下一块方块中心附近可得更高分。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">跳一跳</strong>
+            <span id="overlay-copy">按住画面或空格键蓄力，按得越久跳得越远，松开后起跳。落到下一块方块上得 1 分；落在方块中心附近会开始累计精准连击，连续命中中心依次得 2、4、6、8……分（最高 32 分），中断则回到 1 分。没落到方块上就结束。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">0</strong></div>
+          <div class="stat"><span>中心连击</span><strong id="streak">0</strong></div>
+          <div class="difficulty">
+            <span>难度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="难度选择">
+              <button class="difficulty-button active" data-level="easy" type="button">轻松</button>
+              <button class="difficulty-button" data-level="normal" type="button">标准</button>
+              <button class="difficulty-button" data-level="hard" type="button">挑战</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>按住画面 / 空格键开始蓄力</p>
+            <p>松开后起跳，蓄力越久跳得越远</p>
+            <p>落在下一块方块上得 1 分</p>
+            <p>连续落在中心附近：2、4、6、8……最高 32 分</p>
+            <p>没踩到方块上，或者掉下去就结束</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

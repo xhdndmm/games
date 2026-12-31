@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="消消乐：交换相邻宝石，三个及以上同色宝石连成一线即可消除，连锁消除得分翻倍，在有限步数内冲击高分。" />
+    <title>消消乐 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="match">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 30</p>
+            <h1>消消乐</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="消消乐棋盘"></div>
+          <p class="board-hint" id="board-hint">交换相邻宝石，让三个及以上同色宝石连成一线。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">消消乐</strong>
+            <span id="overlay-copy">交换相邻的两颗宝石，横或竖连成 3 个及以上同色即可消除。消除后宝石下落并补充新宝石，连锁反应会获得更高倍率。无效交换会弹回且不消耗步数；步数用尽时结算得分。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>剩余步数</span><strong id="moves">25</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">0</strong></div>
+          <div class="difficulty">
+            <span>难度</span>
+            <div class="difficulty-selector" id="level-picker" aria-label="难度选择">
+              <button class="difficulty-button active" data-level="easy" type="button">轻松</button>
+              <button class="difficulty-button" data-level="normal" type="button">标准</button>
+              <button class="difficulty-button" data-level="hard" type="button">挑战</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="hint" type="button">提示</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击一颗宝石，再点相邻的宝石交换</p>
+            <p>也可以朝相邻方向滑动交换</p>
+            <p>三个及以上同色连成横线或竖线即可消除</p>
+            <p>一次交换引发的连续消除会按 ×1、×2、×3… 计分</p>
+            <p>没有可消除的交换时会自动重排棋盘</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
