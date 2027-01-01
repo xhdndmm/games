@@ -343,3 +343,239 @@ html[data-theme="dark"] [data-game="gomoku"] .mode-button.active {
   color: #12201b;
   background: #d8f45c;
 }
+
+/* ---------- 汉诺塔 ---------- */
+html[data-theme="dark"] [data-game="hanoi"] .board-wrap {
+  background: #131d19;
+  border: 1px solid #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="hanoi"] .stat strong,
+html[data-theme="dark"] [data-game="hanoi"] .difficulty-button.active {
+  color: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="hanoi"] .difficulty-button.active {
+  color: #12201b;
+  background: #d8f45c;
+  border-color: #d8f45c;
+}
+
+/* ---------- 珠玑妙算 ---------- */
+html[data-theme="dark"] [data-game="mastermind"] .game-board {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .board-head,
+html[data-theme="dark"] [data-game="mastermind"] .history-head {
+  color: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .slot {
+  background: #1a2621;
+  border-color: #35473f;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .slot:hover {
+  border-color: var(--lime);
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .color-button:hover {
+  border-color: var(--lime);
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .guess-submit {
+  color: #101915;
+  background: #d8f45c;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .guess-submit:hover {
+  background: #c9e94d;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .guess-tool {
+  color: #dfe7e1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .guess-tool:hover {
+  color: #d8f45c;
+  border-color: #3d5a4f;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .history-row {
+  background: #17231e;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .history-feedback .fb {
+  border-color: #4a5d54;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .history-feedback .fb.black {
+  background: #e7eee8;
+  border-color: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="mastermind"] .history-feedback .fb.white {
+  background: #131d19;
+  border-color: #e7eee8;
+}
+
+/* ---------- 太空侵略者 ---------- */
+html[data-theme="dark"] [data-game="invaders"] .board-wrap {
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="invaders"] .pad button {
+  color: #dfe7e1;
+  background: #151f1b;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] [data-game="invaders"] .pad .fire {
+  color: #12201b;
+  background: #d8f45c;
+  border-color: #d8f45c;
+}
+
+html[data-theme="dark"] [data-game="invaders"] .pad .fire:active {
+  color: #12201b;
+  background: #c9e94d;
+}
+
+/* ---------- 点格棋 ---------- */
+html[data-theme="dark"] [data-game="dots"] .board-wrap {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="dots"] .dot {
+  background: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="dots"] .box.p1 {
+  color: #7fd8c8;
+  background: rgba(42, 167, 154, 0.2);
+}
+
+html[data-theme="dark"] [data-game="dots"] .box.p2 {
+  color: #ff9d8a;
+  background: rgba(255, 138, 116, 0.18);
+}
+
+html[data-theme="dark"] [data-game="dots"] .edge:not(:disabled):hover {
+  background: rgba(42, 167, 154, 0.12);
+}
+
+html[data-theme="dark"] [data-game="dots"] .edge.h:not(:disabled):hover .edge-line,
+html[data-theme="dark"] [data-game="dots"] .edge.v:not(:disabled):hover .edge-line {
+  background: rgba(42, 167, 154, 0.45);
+}
+
+html[data-theme="dark"] [data-game="dots"] .edge.drawn.p1 .edge-line {
+  background: #2aa79a;
+}
+
+html[data-theme="dark"] [data-game="dots"] .edge.drawn.p2 .edge-line {
+  background: #ff8a74;
+}
+
+html[data-theme="dark"] [data-game="dots"] .turn-dot.p1 {
+  background: #2aa79a;
+}
+
+html[data-theme="dark"] [data-game="dots"] .turn-dot.p2 {
+  background: #ff8a74;
+}
+
+/* ---------- 猜词 ---------- */
+html[data-theme="dark"] [data-game="wordle"] .wordle-card {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wordle-top {
+  color: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wcell {
+  color: #e7eee8;
+  background: #1a2621;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wcell.filled {
+  border-color: #4a5f55;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wcell.correct {
+  color: #fff;
+  background: #2aa79a;
+  border-color: #2aa79a;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wcell.present {
+  color: #12201b;
+  background: #ffd35c;
+  border-color: #ffd35c;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .wcell.absent {
+  color: #fff;
+  background: #53635a;
+  border-color: #53635a;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .key {
+  color: #dfe7e1;
+  background: #1f2e27;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .key:hover {
+  background: #2a3d34;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .key.correct {
+  color: #fff;
+  background: #2aa79a;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .key.present {
+  color: #12201b;
+  background: #ffd35c;
+}
+
+html[data-theme="dark"] [data-game="wordle"] .key.absent {
+  color: #fff;
+  background: #4f5f56;
+}
+
+/* ---------- 青蛙过河 ---------- */
+html[data-theme="dark"] [data-game="frogger"] .board-wrap {
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+/* ---------- 播棋 ---------- */
+html[data-theme="dark"] [data-game="mancala"] .board-wrap {
+  background: #101a15;
+  border: 1px solid #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="mancala"] .overlay {
+  border-radius: 16px;
+}
+
+/* ---------- 海战棋 ---------- */
+html[data-theme="dark"] [data-game="battleship"] .board-wrap {
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}

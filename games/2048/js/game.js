@@ -192,6 +192,10 @@ function move(direction) {
       showOverlay("达到 2048！", "很棒！你可以继续冲更高的分数。", "继续挑战", () => {
         keepPlaying = true;
         overlay.hidden = true;
+        if (!canMove()) {
+          over = true;
+          showOverlay("没有可以移动的方块了", `本局得分 ${score}，最高分 ${best}。`, "再来一局", startGame);
+        }
       });
       return;
     }

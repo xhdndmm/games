@@ -919,9 +919,10 @@ function chooseAIMove() {
   }
   if (!best) return null;
 
-  // 对方停一手后，没有提子或救棋价值就跟着停一手进入数子
-  if (passCount > 0 && !best.tactical) return null;
-  if (best.selfAtari && !best.tactical) return null;
+  // 只有进入中后盘才跟随停一手/避免自填一气，避免开局草率进入数子
+  const lateGame = moveCount > (size * size) * 0.55;
+  if (passCount > 0 && lateGame && !best.tactical) return null;
+  if (best.selfAtari && !best.tactical && moveCount > (size * size) * 0.75) return null;
   return best.point;
 }
 

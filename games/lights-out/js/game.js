@@ -18,6 +18,7 @@ let solution = new Uint8Array(25);
 let moves = 0;
 let locked = false;
 let soundOn = true;
+let hintTimer = null;
 
 /* ---------- 音效：Web Audio 现场合成，不依赖音频文件 ---------- */
 let audioCtx = null;
@@ -134,7 +135,14 @@ function win() {
   chime();
 }
 
+function clearHintHighlight() {
+  clearTimeout(hintTimer);
+  hintTimer = null;
+  cells.forEach((cell) => cell.classList.remove("hint"));
+}
+
 function newGame() {
+  clearHintHighlight();
   locked = false;
   overlay.hidden = true;
   boardEl.dataset.won = "false";
@@ -160,10 +168,14 @@ function newGame() {
 
 function hint() {
   if (locked) return;
+  clearHintHighlight();
   for (let i = 0; i < solution.length; i += 1) {
     if (solution[i] === 1) {
       cells[i].classList.add("hint");
-      setTimeout(() => cells[i].classList.remove("hint"), 1900);
+      hintTimer = setTimeout(() => {
+        cells[i].classList.remove("hint");
+        hintTimer = null;
+      }, 1900);
       beep(880, 0.09, "triangle", 0.04);
       return;
     }

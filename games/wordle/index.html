@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="猜词（Wordle）：在六次机会内猜出五字母英文单词，绿色表示字母和位置都正确，黄色表示字母存在但位置不对，灰色表示不在词中。" />
+    <title>猜词 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="wordle">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 38</p>
+            <h1>猜词</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="wordle-card">
+            <div class="wordle-top">
+              <span>猜出五字母单词</span>
+              <span class="wordle-sub">6 次机会 · 绿 / 黄 / 灰反馈</span>
+            </div>
+            <div class="board" id="board" role="grid" aria-label="猜词棋盘"></div>
+            <p class="feedback" id="feedback">输入一个五字母英文单词后按回车提交。</p>
+            <div class="keyboard" id="keyboard" aria-label="屏幕键盘"></div>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">猜词</strong>
+            <span id="overlay-copy">在六次机会内猜出一个五字母英文单词。每次提交后，绿色表示字母和位置都正确，黄色表示字母存在但位置不对，灰色表示该字母已不在答案中（重复字母按实际数量计算）。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已猜次数</span><strong id="guess-count">0</strong></div>
+          <div class="stat"><span>剩余机会</span><strong id="guesses-left">6</strong></div>
+          <div class="stat"><span>最佳成绩</span><strong id="best">--</strong></div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="legend">
+            <span>颜色含义</span>
+            <div class="legend-row"><i class="chip correct"></i>字母和位置都正确</div>
+            <div class="legend-row"><i class="chip present"></i>字母在答案中，位置不对</div>
+            <div class="legend-row"><i class="chip absent"></i>答案中没有该字母</div>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>键盘直接输入字母，Backspace 删除，Enter 提交</p>
+            <p>也可以点击屏幕键盘输入</p>
+            <p>猜过的单词可以继续修改，提交后才占用次数</p>
+            <p>重复字母先判绿色，再按剩余数量判黄色</p>
+            <p>猜测单词必须在内置词库中</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

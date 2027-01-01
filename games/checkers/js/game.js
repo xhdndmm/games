@@ -149,15 +149,16 @@ function applyStep(target, move, player) {
   const piece = target[move.from];
   const color = colorOf(piece);
   const destRow = Math.floor(move.to / 8);
-  let promoted = isKing(piece);
-  if (!promoted) {
+  const wasKing = isKing(piece);
+  let promoted = false;
+  if (!wasKing) {
     if (color === BLACK && destRow === 0) promoted = true;
     if (color === WHITE && destRow === 7) promoted = true;
   }
 
   next[move.from] = 0;
   if (move.mid != null) next[move.mid] = 0;
-  next[move.to] = pieceOf(color, promoted);
+  next[move.to] = pieceOf(color, wasKing || promoted);
 
   let nextChain = null;
   if (move.mid != null && !promoted) {

@@ -129,11 +129,11 @@ function angleDiff(a, b) {
   return Math.atan2(Math.sin(a - b), Math.cos(a - b));
 }
 
-function resolveStick() {
+function resolveStick(atRotation = rotation) {
   const insertAngle = BOTTOM_ANGLE;
   let clash = false;
   for (const needle of needles) {
-    const absolute = rotation + needle.offset;
+    const absolute = atRotation + needle.offset;
     if (Math.abs(angleDiff(insertAngle, absolute)) < THRESHOLD) {
       clash = true;
       break;
@@ -146,7 +146,7 @@ function resolveStick() {
     return;
   }
 
-  needles.push({ offset: insertAngle - rotation, pop: 1 });
+  needles.push({ offset: insertAngle - atRotation, pop: 1 });
   score += 1;
   sticksSinceChange += 1;
 
@@ -194,9 +194,17 @@ function step(dt) {
   }
 
   if (flying) {
-    flying.tipY -= FLIGHT_SPEED * dt;
-    if (flying.tipY <= CY + R) {
-      resolveStick();
+    const previousTip = flying.tipY;
+    const nextTip = previousTip - FLIGHT_SPEED * dt;
+    if (nextTip <= CY + R) {
+      // 按针尖越过圆盘边缘的时间比例插值出落点时刻的圆盘角度，避免低帧率下角度误差
+      const travel = previousTip - nextTip;
+      const fraction = travel > 0 ? Math.max(0, Math.min(1, (previousTip - (CY + R)) / travel)) : 1;
+      const hitRotation = rotation - direction * speed * dt * (1 - fraction);
+      flying.tipY = CY + R;
+      resolveStick(hitRotation);
+    } else {
+      flying.tipY = nextTip;
     }
   }
 }

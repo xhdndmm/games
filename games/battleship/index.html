@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="海战棋（Battleship）：在 10×10 海域中随机部署五艘战舰，轮流炮击敌方格子，先击沉对方全部舰队者获胜，电脑会使用追猎策略。" />
+    <title>海战棋 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="battleship">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 41</p>
+            <h1>海战棋</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="battleboards">
+            <div class="fleet-panel">
+              <div class="fleet-title"><span>敌方海域</span><small>点击格子开火</small></div>
+              <div class="bgrid" id="enemy-board" aria-label="敌方海域"></div>
+            </div>
+            <div class="fleet-panel">
+              <div class="fleet-title"><span>你的舰队</span><small>红色为电脑命中</small></div>
+              <div class="bgrid" id="player-board" aria-label="你的舰队"></div>
+            </div>
+          </div>
+          <p class="board-hint" id="hint-text">点击敌方海域开始炮击，电脑随后会反击。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">海战棋</strong>
+            <span id="overlay-copy">双方各有 10×10 海域和五艘战舰（长度 5、4、3、3、2）。点击敌方海域的格子开火，命中会标记为红色，击沉整艘战舰后会揭开它；随后电脑会反击一炮。率先击沉对方全部五艘战舰的一方获胜。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="turn-row">
+            <span class="turn-dot p1" id="turn-dot" aria-hidden="true"></span>
+            <strong id="turn-text">准备开始</strong>
+            <span id="move-no">第 0 发</span>
+          </div>
+          <div class="stat"><span>敌方剩余战舰</span><strong id="enemy-left">5</strong></div>
+          <div class="stat"><span>我方剩余战舰</span><strong id="player-left">5</strong></div>
+          <div class="stat"><span>已射击</span><strong id="shot-count">0</strong></div>
+          <div class="legend">
+            <span>图例</span>
+            <div class="legend-row"><i class="mark miss"></i>未命中</div>
+            <div class="legend-row"><i class="mark hit"></i>命中战舰</div>
+            <div class="legend-row"><i class="mark sunk"></i>击沉战舰</div>
+          </div>
+          <div class="actions">
+            <button id="redeploy" type="button">重新布阵</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>双方各有五艘战舰：5、4、3、3、2 格</p>
+            <p>开局随机布阵，不能重叠或超出海域</p>
+            <p>双方轮流开火，每次只能射击一个未打过的格子</p>
+            <p>击中整艘战舰的所有格子即击沉它</p>
+            <p>先击沉敌方全部五艘战舰获胜</p>
+            <p>电脑命中后会优先攻击相邻格子追击</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

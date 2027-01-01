@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="太空侵略者（Space Invaders）：左右移动炮台射击外星舰队，利用掩体躲避敌人子弹，守住三条生命击退一波又一波入侵。" />
+    <title>太空侵略者 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="invaders">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 36</p>
+            <h1>太空侵略者</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="480" height="620" aria-label="太空侵略者游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">太空侵略者</strong>
+            <span id="overlay-copy">外星舰队正在逼近！左右移动炮台，发射激光击落所有侵略者。利用下方掩体躲避敌人子弹，别让它们靠近底线；你共有 3 条生命。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">0</strong></div>
+          <div class="stat"><span>波次</span><strong id="wave">1</strong></div>
+          <div class="stat"><span>生命</span><strong id="lives">3</strong></div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>← → / A D 移动炮台</p>
+            <p>空格 / X 发射激光</p>
+            <p>触屏可使用下方按钮</p>
+            <p>顶行 30 分，中间两行 20 分，底行两行 10 分</p>
+            <p>消灭整波敌人进入下一波，速度更快、位置更低</p>
+            <p>掩体能挡住双方子弹，但会被打穿</p>
+          </div>
+        </aside>
+      </section>
+      <div class="pad" id="pad" aria-label="触屏控制">
+        <button id="pad-left" type="button" aria-label="向左移动">◀</button>
+        <button id="pad-fire" class="fire" type="button" aria-label="发射">发射</button>
+        <button id="pad-right" type="button" aria-label="向右移动">▶</button>
+      </div>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

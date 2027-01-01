@@ -387,10 +387,11 @@ function newGame(autoStart = true) {
   clearHint();
 
   board = new Int8Array(64);
-  board[27] = BLACK;
-  board[36] = BLACK;
-  board[28] = WHITE;
-  board[35] = WHITE;
+  // 官方 Othello 开局：d4/e5 白子，e4/d5 黑子，黑先
+  board[27] = WHITE;
+  board[36] = WHITE;
+  board[28] = BLACK;
+  board[35] = BLACK;
   turn = BLACK;
   moveCount = 0;
   history = [];
@@ -419,12 +420,13 @@ function endGame() {
 
   const counts = countStones(board);
   const diff = counts.black - counts.white;
+  const empty = 64 - counts.black - counts.white;
   if (diff > 0) {
-    overlayTitle.textContent = `黑方胜 ${diff} 子`;
+    overlayTitle.textContent = `黑方胜 ${diff + empty} 子`;
   } else if (diff < 0) {
-    overlayTitle.textContent = `白方胜 ${-diff} 子`;
+    overlayTitle.textContent = `白方胜 ${-diff + empty} 子`;
   } else {
-    overlayTitle.textContent = "平局";
+    overlayTitle.textContent = empty ? "平局（空格不计）" : "平局";
   }
   overlayCopy.textContent = `黑 ${counts.black} 子 · 白 ${counts.white} 子 · 共 ${moveCount} 手`;
   startButton.textContent = "再来一局";

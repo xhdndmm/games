@@ -315,11 +315,17 @@ function render() {
   // 收牌区
   SUIT_ORDER.forEach((suit, index) => {
     const x = colX(3 + index);
-    makeSlot(x, TOP_Y, "foundation-slot", SUITS[suit].sym, () => moveSelectionToFoundation(suit));
+    makeSlot(x, TOP_Y, "foundation-slot", SUITS[suit].sym, () => onFoundationClick(suit));
     const pile = foundations[suit];
     if (pile.length) {
-      const el = makeCard(pile[pile.length - 1], x, TOP_Y, 20, false);
-      el.addEventListener("click", () => moveSelectionToFoundation(suit));
+      const el = makeCard(
+        pile[pile.length - 1],
+        x,
+        TOP_Y,
+        20,
+        selection && selection.type === "foundation" && selection.suit === suit,
+      );
+      el.addEventListener("click", () => onFoundationClick(suit));
       boardEl.appendChild(el);
     }
   });
@@ -415,6 +421,10 @@ function onTableauClick(col, index) {
 function selectedCards() {
   if (!selection) return [];
   if (selection.type === "waste") return waste.length ? [waste[waste.length - 1]] : [];
+  if (selection.type === "foundation") {
+    const pile = foundations[selection.suit];
+    return pile && pile.length ? [pile[pile.length - 1]] : [];
+  }
   if (selection.type === "tableau") {
     const pile = tableau[selection.col];
     if (!pile || selection.index < 0 || selection.index >= pile.length) return [];
@@ -428,6 +438,28 @@ function autoFlip(col) {
   if (pile.length && !pile[pile.length - 1].faceUp) {
     pile[pile.length - 1].faceUp = true;
   }
+}
+
+function onFoundationClick(suit) {
+  if (state !== "playing") return;
+  if (!selection) {
+    const pile = foundations[suit];
+    if (!pile.length) return;
+    selection = { type: "foundation", suit };
+    setHint(`已选中 ${cardLabel(pile[pile.length - 1])}，点击目标牌列移回。`, false, 0);
+    beep(520, 0.035, "sine", 0.025);
+    render();
+    return;
+  }
+  if (selection.type === "foundation") {
+    if (selection.suit === suit) {
+      selection = null;
+      clearHint();
+      render();
+    }
+    return;
+  }
+  moveSelectionToFoundation(suit);
 }
 
 function moveSelectionToTableau(col) {
@@ -459,6 +491,8 @@ function moveSelectionToTableau(col) {
   let cards;
   if (selection.type === "waste") {
     cards = [waste.pop()];
+  } else if (selection.type === "foundation") {
+    cards = [foundations[selection.suit].pop()];
   } else {
     cards = tableau[selection.col].splice(selection.index);
     autoFlip(selection.col);
@@ -486,6 +520,9 @@ function moveSelectionToFoundation(suit) {
       return;
     }
     card = pile[pile.length - 1];
+  } else if (selection.type === "foundation") {
+    setHint("收牌区的牌只能移回下方牌列。", true, 1500);
+    return;
   } else {
     return;
   }
@@ -558,11 +595,13 @@ function autoCollect() {
   let moved = 0;
   let snapTaken = false;
 
-  const take = (card, suit) => {
+  const ensureSnapshot = () => {
     if (!snapTaken) {
       snapshot();
       snapTaken = true;
     }
+  };
+  const take = (card, suit) => {
     foundations[suit].push(card);
     moves += 1;
     moved += 1;
@@ -575,6 +614,7 @@ function autoCollect() {
     if (waste.length) {
       const card = waste[waste.length - 1];
       if (foundations[card.suit].length + 1 === card.rank) {
+        ensureSnapshot();
         waste.pop();
         take(card, card.suit);
         keepGoing = true;
@@ -586,6 +626,7 @@ function autoCollect() {
       const pile = tableau[col];
       const card = pile[pile.length - 1];
       if (card && card.faceUp && foundations[card.suit].length + 1 === card.rank) {
+        ensureSnapshot();
         pile.pop();
         autoFlip(col);
         take(card, card.suit);

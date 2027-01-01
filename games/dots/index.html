@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="点格棋（Dots and Boxes）：轮流在相邻圆点之间画线，围成方格即可得分并继续落子，方格多者获胜，支持人机对战与双人对弈。" />
+    <title>点格棋 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="dots">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 37</p>
+            <h1>点格棋</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="点格棋棋盘"></div>
+          <p class="board-hint" id="hint-text">点击相邻两颗圆点之间的位置画线，围成方格即可得分。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">点格棋</strong>
+            <span id="overlay-copy">双方轮流在相邻的两颗圆点之间画一条线。谁画出方格的第四条边，谁就占据这个方格并可以继续落子。棋盘所有边画满后，占据方格多的一方获胜。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="turn-row">
+            <span class="turn-dot p1" id="turn-dot" aria-hidden="true"></span>
+            <strong id="turn-text">准备开始</strong>
+            <span id="move-no">已画 0 / 40 条线</span>
+          </div>
+          <div class="stat"><span>你的方格</span><strong id="score-p1">0</strong></div>
+          <div class="stat"><span id="score-p2-label">电脑方格</span><strong id="score-p2">0</strong></div>
+          <div class="difficulty">
+            <span>对弈模式</span>
+            <div class="difficulty-selector" id="mode-picker" aria-label="对弈模式">
+              <button class="difficulty-button active" data-mode="ai" type="button">人机对战</button>
+              <button class="difficulty-button" data-mode="pvp" type="button">双人对弈</button>
+            </div>
+          </div>
+          <div class="difficulty">
+            <span>棋盘大小</span>
+            <div class="difficulty-selector" id="size-picker" aria-label="棋盘大小">
+              <button class="difficulty-button" data-size="3" type="button">3×3</button>
+              <button class="difficulty-button active" data-size="4" type="button">4×4</button>
+              <button class="difficulty-button" data-size="5" type="button">5×5</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>点击两颗相邻圆点之间画线</p>
+            <p>围成方格的第四条边即占据它</p>
+            <p>占据方格后可以继续落子</p>
+            <p>没有围成方格则轮到对手</p>
+            <p>棋盘边线画满后方格多者获胜</p>
+            <p>人机模式中你先手，电脑执珊瑚色</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

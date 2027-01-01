@@ -61,11 +61,13 @@ function drawBoard() {
     context.stroke();
   }
 
-  [3, 7, 11].forEach((index) => {
-    context.beginPath();
-    context.arc(padding + index * spacing, padding + index * spacing, 4, 0, Math.PI * 2);
-    context.fillStyle = "#3e2d19";
-    context.fill();
+  [3, 7, 11].forEach((rowIndex) => {
+    [3, 7, 11].forEach((colIndex) => {
+      context.beginPath();
+      context.arc(padding + colIndex * spacing, padding + rowIndex * spacing, 4, 0, Math.PI * 2);
+      context.fillStyle = "#3e2d19";
+      context.fill();
+    });
   });
 }
 
@@ -246,6 +248,7 @@ function applyMove(row, column, player) {
   if (moveCount === size * size) {
     gameOver = true;
     statusElement.textContent = "和棋";
+    movesElement.textContent = `第 ${moveCount} 手`;
     return true;
   }
 

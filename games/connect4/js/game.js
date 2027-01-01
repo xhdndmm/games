@@ -107,12 +107,14 @@ function countLine(target, row, col, dr, dc, player) {
 function winningCells(target, row, col, player) {
   for (const [dr, dc] of DIRS) {
     if (countLine(target, row, col, dr, dc, player) < 4) continue;
-    const cells = [];
-    for (let k = -3; k <= 3; k += 1) {
-      const r = row + dr * k;
-      const c = col + dc * k;
-      if (r >= 0 && r < ROWS && c >= 0 && c < COLS && target[r * COLS + c] === player) {
+    const cells = [row * COLS + col];
+    for (const sign of [1, -1]) {
+      let r = row + dr * sign;
+      let c = col + dc * sign;
+      while (r >= 0 && r < ROWS && c >= 0 && c < COLS && target[r * COLS + c] === player) {
         cells.push(r * COLS + c);
+        r += dr * sign;
+        c += dc * sign;
       }
     }
     if (cells.length >= 4) return cells;
@@ -486,10 +488,7 @@ function doMove(col, fromAI = false) {
 function animateWin(cells) {
   cells.forEach((index, order) => {
     const el = boardEl.children[index];
-    if (el) el.style.animationDelay = "0s";
-    setTimeout(() => {
-      if (state === "over") return;
-    }, order * 20);
+    if (el) el.style.animationDelay = `${order * 45}ms`;
   });
 }
 

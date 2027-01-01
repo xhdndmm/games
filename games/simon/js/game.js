@@ -236,6 +236,7 @@ modeButtons.forEach((button) => {
     round = 0;
     inputIndex = 0;
     pads.forEach((pad) => pad.classList.remove("lit"));
+    replayButton.disabled = true;
     updateHud();
     showBest();
     overlayTitle.textContent = "记忆灯序";

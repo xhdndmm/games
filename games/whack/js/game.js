@@ -229,6 +229,9 @@ function whack(index) {
     return;
   }
 
+  // 刚被敲中的地鼠有收洞动画，期间再点不算空击，也不打断连击
+  if (mole.state === "hit") return;
+
   clicks += 1;
 
   if (mole.state !== "up") {
@@ -312,6 +315,7 @@ modeButtons.forEach((button) => {
   button.addEventListener("click", () => {
     mode = button.dataset.mode;
     modeButtons.forEach((item) => item.classList.toggle("active", item === button));
+    runId += 1;
     state = "ready";
     overlay.hidden = false;
     overlayTitle.textContent = "打地鼠";
@@ -331,8 +335,11 @@ modeButtons.forEach((button) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === " " || event.key === "Enter") {
     if (state !== "playing") {
-      event.preventDefault();
-      start();
+      const tag = (event.target && event.target.tagName) || "";
+      if (!["BUTTON", "INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+        event.preventDefault();
+        start();
+      }
     }
     return;
   }

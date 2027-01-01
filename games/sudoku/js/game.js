@@ -163,15 +163,22 @@ function makePuzzle(targetGivens) {
   const order = shuffle([...Array(81).keys()]);
   let givens = 81;
 
-  for (const index of order) {
-    if (givens <= targetGivens) break;
-    const backup = board[index];
-    board[index] = 0;
-    if (countSolutions(board, 2) !== 1) {
-      board[index] = backup;
-    } else {
-      givens -= 1;
+  // 多轮重试：前一轮因破坏唯一解而保留下来的格子，局面变化后可能可以再次挖掉
+  for (let round = 0; round < 6 && givens > targetGivens; round += 1) {
+    let changed = false;
+    const indices = round === 0 ? order : shuffle(order.filter((index) => board[index] !== 0));
+    for (const index of indices) {
+      if (givens <= targetGivens) break;
+      const backup = board[index];
+      board[index] = 0;
+      if (countSolutions(board, 2) !== 1) {
+        board[index] = backup;
+      } else {
+        givens -= 1;
+        changed = true;
+      }
     }
+    if (!changed) break;
   }
 
   return { puzzle: board, solution: answer };
@@ -437,7 +444,7 @@ function checkWin() {
   }
   state = "over";
   stopTimer();
-  elapsed = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  elapsed = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
   timerEl.textContent = formatTime(elapsed);
 
   const best = Number(localStorage.getItem(bestKey())) || 0;

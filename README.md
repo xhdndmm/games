@@ -39,6 +39,14 @@
 - 四子棋（Connect Four）
 - 跳一跳（Jump Jump）
 - 数织（Nonogram）
+- 汉诺塔（Tower of Hanoi）
+- 珠玑妙算（Mastermind）
+- 太空侵略者（Space Invaders）
+- 点格棋（Dots and Boxes）
+- 猜词（Wordle）
+- 青蛙过河（Frogger）
+- 播棋（Mancala）
+- 海战棋（Battleship）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

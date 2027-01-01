@@ -363,8 +363,8 @@ function undo() {
   pushes = state.pushes;
   renderPositions();
   updateHud();
-  setHint(DEFAULT_HINT, false);
   boxes.forEach((box) => box.el.classList.remove("stuck"));
+  checkState();
   beep(320, 0.06, "triangle", 0.03);
 }
 

@@ -1,0 +1,494 @@
+:root {
+  --ink: #18231f;
+  --muted: #718079;
+  --paper: #f7f8f3;
+  --teal: #0e6b62;
+  --coral: #f1745f;
+  --lime: #d8f45c;
+  --yellow: #f7c84b;
+  --line: #dfe5df;
+  --board-bg: #fff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Noto Sans SC", sans-serif;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.game-page {
+  width: min(960px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 32px 0 65px;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 27px;
+  border-bottom: 1px solid var(--line);
+}
+
+.back-link {
+  color: var(--muted);
+  font-family: Manrope, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--coral);
+}
+
+.game-title {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.title-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  background: var(--lime);
+  border-radius: 50%;
+  font-size: 23px;
+}
+
+.game-title p {
+  margin: 0 0 2px;
+  color: var(--teal);
+  font-family: Manrope, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.07em;
+}
+
+.restart-button {
+  padding: 10px 15px;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.restart-button:hover {
+  background: var(--teal);
+}
+
+.game-layout {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 40px;
+}
+
+.board-wrap {
+  position: relative;
+  width: min(500px, 100%);
+  padding: 14px;
+  background: var(--board-bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.box {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: var(--teal);
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  pointer-events: none;
+  transition: background 0.2s ease;
+}
+
+.box.p1 {
+  background: rgba(14, 107, 98, 0.13);
+}
+
+.box.p2 {
+  color: var(--coral);
+  background: rgba(241, 116, 95, 0.14);
+}
+
+.edge {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  padding: 0;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transform: translate(-50%, -50%);
+  transition: background 0.12s ease;
+}
+
+.edge:not(:disabled):hover {
+  background: rgba(14, 107, 98, 0.08);
+}
+
+.edge:disabled {
+  cursor: default;
+}
+
+.edge-line {
+  display: block;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.edge.h .edge-line {
+  width: 100%;
+  height: 4px;
+}
+
+.edge.v .edge-line {
+  width: 4px;
+  height: 100%;
+}
+
+.edge.h:not(:disabled):hover .edge-line {
+  background: rgba(14, 107, 98, 0.28);
+}
+
+.edge.v:not(:disabled):hover .edge-line {
+  background: rgba(14, 107, 98, 0.28);
+}
+
+.edge.drawn.p1 .edge-line {
+  background: var(--teal);
+  box-shadow: 0 0 0 1px rgba(14, 107, 98, 0.18);
+}
+
+.edge.drawn.p2 .edge-line {
+  background: var(--coral);
+  box-shadow: 0 0 0 1px rgba(241, 116, 95, 0.2);
+}
+
+.dot {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 9px;
+  height: 9px;
+  background: var(--ink);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.board-hint {
+  margin: 14px 4px 0;
+  color: var(--muted);
+  font-family: Manrope, "Noto Sans SC", sans-serif;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.board-hint.warn {
+  color: var(--coral);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  color: #fff;
+  background: rgba(24, 35, 31, 0.94);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.overlay strong {
+  font-size: 24px;
+}
+
+.overlay span {
+  max-width: 330px;
+  color: #c1d0ca;
+  font-size: 12px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
+.overlay button {
+  margin-top: 6px;
+  padding: 11px 24px;
+  color: #12201b;
+  background: var(--lime);
+  border: 0;
+  border-radius: 3px;
+  font-weight: 800;
+}
+
+.turn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.turn-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+.turn-dot.p2 {
+  background: var(--coral);
+}
+
+.turn-dot.idle {
+  background: var(--muted);
+}
+
+.turn-row strong {
+  flex: 1;
+  font-size: 12px;
+}
+
+.turn-row span:last-child {
+  color: var(--muted);
+  font-family: Manrope, "Noto Sans SC", sans-serif;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.stat {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stat strong {
+  font-family: Manrope, sans-serif;
+  font-size: 25px;
+}
+
+.difficulty {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.difficulty > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.difficulty-selector {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.difficulty-button {
+  flex: 1;
+  padding: 7px 0;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.difficulty-button.active {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 9px 6px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.actions button:hover {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+
+.controls {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.controls > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.controls p {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-family: Manrope, "Noto Sans SC", sans-serif;
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .game-page {
+    width: min(100% - 24px, 560px);
+    padding-top: 22px;
+  }
+
+  .game-header {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .game-title {
+    order: -1;
+    width: 100%;
+  }
+
+  .game-layout {
+    display: block;
+    padding-top: 28px;
+  }
+
+  .board-wrap {
+    width: min(460px, 100%);
+    margin: 0 auto;
+    padding: 10px;
+    box-shadow: 8px 8px 0 var(--teal);
+  }
+
+  .side-panel {
+    width: 100%;
+    padding-top: 26px;
+  }
+
+  .side-panel .stat {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 48%;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 0;
+    vertical-align: top;
+  }
+
+  .side-panel .stat strong {
+    display: block;
+    font-size: 20px;
+  }
+
+  .difficulty,
+  .actions {
+    border-top: 1px solid var(--line);
+  }
+
+  .actions button {
+    padding: 11px 6px;
+  }
+
+  .controls {
+    display: none;
+  }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .game-page {
+    width: min(100% - 28px, 940px);
+    padding: 14px 0 18px;
+  }
+
+  .game-header {
+    padding-bottom: 10px;
+  }
+
+  .game-layout {
+    gap: 26px;
+    padding-top: 16px;
+  }
+
+  .board-wrap {
+    width: auto;
+    height: calc(100vh - 110px);
+    height: calc(100dvh - 110px);
+    padding: 10px;
+  }
+
+  .board {
+    width: auto;
+    height: calc(100% - 26px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+
+  .side-panel {
+    width: 190px;
+  }
+
+  .controls {
+    display: none;
+  }
+}

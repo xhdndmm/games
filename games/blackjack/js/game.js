@@ -104,7 +104,17 @@ function createDeck() {
 }
 
 function drawCard() {
-  if (!deck.length) deck = createDeck();
+  if (!deck.length) {
+    // 牌堆耗尽时用未在桌上的牌重建，避免出现重复牌
+    const used = new Set([...playerCards, ...dealerCards].map((card) => `${card.suit}${card.rank}`));
+    const remaining = [];
+    for (const suit of ["S", "H", "D", "C"]) {
+      for (let rank = 1; rank <= 13; rank += 1) {
+        if (!used.has(`${suit}${rank}`)) remaining.push({ suit, rank });
+      }
+    }
+    deck = shuffle(remaining);
+  }
   return deck.pop();
 }
 
@@ -171,8 +181,12 @@ function renderHands() {
   playerValueEl.textContent = playerCards.length ? String(handValue(playerCards)) : "--";
 }
 
+function formatChips(value) {
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
 function updateHud() {
-  chipsEl.textContent = chips;
+  chipsEl.textContent = formatChips(chips);
   recordEl.textContent = `${wins} / ${losses} / ${pushes}`;
   betPanel.hidden = state !== "betting";
   playActions.hidden = state !== "player";
@@ -311,7 +325,7 @@ function settle() {
     text = "双方黑杰克，平局";
   } else if (playerBJ) {
     outcome = "win";
-    net = Math.round(bet * 1.5);
+    net = bet * 1.5;
     text = "黑杰克！你赢了";
     tone = "win";
   } else if (dealerBJ) {

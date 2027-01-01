@@ -235,6 +235,8 @@ function win() {
       renderCell(cell);
     }
   });
+  flags = mineTotal;
+  updateMineCount();
   hintEl.hidden = true;
 
   const best = readBest();
@@ -276,14 +278,13 @@ function lose(boomCell) {
 
 // 点击 / 长按
 boardEl.addEventListener("click", (event) => {
-  if (event.detail > 1) return; // 忽略双击的第二次点击
   const el = event.target.closest(".cell");
   if (!el) return;
   const cell = cells[Number(el.dataset.index)];
   if (!cell) return;
   if (cell.revealed) {
     chord(cell);
-  } else {
+  } else if (event.detail <= 1) {
     reveal(cell);
   }
 });

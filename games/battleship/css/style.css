@@ -1,0 +1,161 @@
+:root {
+  --ink: #18231f;
+  --muted: #718079;
+  --paper: #f7f8f3;
+  --teal: #0e6b62;
+  --coral: #f1745f;
+  --lime: #d8f45c;
+  --yellow: #f7c84b;
+  --line: #dfe5df;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Noto Sans SC", sans-serif; }
+
+button { font: inherit; cursor: pointer; }
+
+.overlay[hidden] { display: none; }
+
+.game-page { width: min(980px, calc(100% - 36px)); margin: 0 auto; padding: 32px 0 65px; }
+
+.game-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 27px; border-bottom: 1px solid var(--line); }
+
+.back-link { color: var(--muted); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+.back-link:hover { color: var(--coral); }
+
+.game-title { display: flex; gap: 12px; align-items: center; }
+
+.title-mark { display: grid; width: 29px; height: 29px; place-items: center; background: var(--lime); border-radius: 50%; font-size: 23px; }
+
+.game-title p { margin: 0 0 2px; color: var(--teal); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 0.13em; }
+
+h1 { margin: 0; font-size: 25px; letter-spacing: -0.07em; }
+
+.restart-button { padding: 10px 15px; color: #fff; background: var(--ink); border: 0; border-radius: 4px; font-size: 12px; font-weight: 700; }
+
+.restart-button:hover { background: var(--teal); }
+
+.game-layout { display: flex; gap: 36px; justify-content: center; align-items: flex-start; padding-top: 38px; }
+
+.board-wrap { position: relative; width: min(700px, 100%); padding: 16px; background: #101c2c; border: 1px solid #263b51; border-radius: 14px; box-shadow: 14px 14px 0 var(--teal); }
+
+.battleboards { display: flex; gap: 18px; justify-content: center; align-items: flex-start; }
+
+.fleet-panel { flex: 1 1 0; max-width: 330px; min-width: 0; }
+
+.fleet-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; color: #e7f0f4; font-size: 12px; font-weight: 800; }
+
+.fleet-title small { color: #8fa9b8; font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 9px; font-weight: 600; }
+
+.bgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; padding: 6px; background: #0b1624; border: 1px solid #1f3d57; border-radius: 8px; }
+
+.bcell { position: relative; display: grid; aspect-ratio: 1; padding: 0; place-items: center; color: #cfe4ef; background: #17324a; border: 0; border-radius: 3px; font-family: Manrope, sans-serif; font-size: 9px; font-weight: 800; line-height: 1; transition: background 0.12s ease, transform 0.08s ease; }
+
+.bcell:hover:not(:disabled) { background: #215071; }
+
+.bcell:active:not(:disabled) { transform: scale(0.9); }
+
+.bcell:disabled { cursor: default; }
+
+.bcell.ship { background: #2f7f73; box-shadow: inset 0 0 0 1px rgba(216, 244, 92, 0.35); }
+
+.bcell.miss { color: #9dc3d8; background: #12263a; }
+
+.bcell.miss::after { content: "·"; font-size: 16px; }
+
+.bcell.hit { color: #fff; background: #d95d46; }
+
+.bcell.hit::after { content: "✕"; font-size: 11px; }
+
+.bcell.sunk { color: #fff; background: #7d2a20; }
+
+.bcell.sunk::after { content: "✖"; font-size: 11px; }
+
+.bcell.ship.miss { background: #24635c; }
+
+.bcell.ship.hit { background: #d95d46; }
+
+.bcell.ship.sunk { background: #7d2a20; }
+
+.board-hint { margin: 12px 4px 0; color: #9fb8c7; font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; line-height: 1.6; }
+
+.overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 26px; color: #fff; background: rgba(12, 23, 36, 0.96); border-radius: 14px; text-align: center; }
+
+.overlay strong { font-size: 24px; }
+
+.overlay span { max-width: 430px; color: #c1d6e2; font-size: 12px; line-height: 1.85; white-space: pre-line; }
+
+.overlay button { margin-top: 6px; padding: 11px 24px; color: #12201b; background: var(--lime); border: 0; border-radius: 3px; font-weight: 800; }
+
+.turn-row { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+
+.turn-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--teal); }
+
+.turn-dot.p2 { background: var(--coral); }
+
+.turn-dot.idle { background: var(--muted); }
+
+.turn-row strong { flex: 1; font-size: 12px; }
+
+.turn-row span:last-child { color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 10px; white-space: nowrap; }
+
+.stat { display: flex; align-items: end; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); }
+
+.stat span { color: var(--muted); font-size: 12px; }
+
+.stat strong { font-family: Manrope, sans-serif; font-size: 24px; }
+
+.legend { padding: 14px 0; border-bottom: 1px solid var(--line); }
+
+.legend > span { color: var(--muted); font-size: 12px; }
+
+.legend-row { display: flex; align-items: center; gap: 7px; margin-top: 7px; color: var(--muted); font-size: 11px; }
+
+.mark { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+
+.mark.miss { background: #12263a; box-shadow: inset 0 0 0 1px #41647d; }
+
+.mark.hit { background: #d95d46; }
+
+.mark.sunk { background: #7d2a20; }
+
+.actions { display: flex; gap: 8px; padding-top: 15px; }
+
+.actions button { flex: 1; padding: 9px 5px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; font-weight: 700; }
+
+.actions button:hover { color: var(--teal); border-color: var(--teal); }
+
+.controls { margin-top: 18px; padding-top: 15px; border-top: 1px solid var(--line); }
+
+.controls > span { color: var(--muted); font-size: 12px; }
+
+.controls p { margin: 8px 0 0; color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .game-page { width: min(100% - 20px, 560px); padding-top: 22px; }
+  .game-header { flex-wrap: wrap; gap: 18px; }
+  .game-title { order: -1; width: 100%; }
+  .game-layout { display: block; padding-top: 26px; }
+  .board-wrap { width: 100%; padding: 10px; box-shadow: 8px 8px 0 var(--teal); }
+  .battleboards { flex-direction: column; align-items: center; gap: 12px; }
+  .fleet-panel { width: min(330px, 100%); max-width: 100%; }
+  .side-panel { width: 100%; padding-top: 26px; }
+  .side-panel .stat { display: inline-flex; flex-direction: column; align-items: flex-start; width: 32%; gap: 2px; padding: 10px 0; border-bottom: 0; vertical-align: top; }
+  .side-panel .stat strong { display: block; font-size: 20px; }
+  .actions { border-top: 1px solid var(--line); }
+  .actions button { padding: 11px 6px; }
+  .controls { display: none; }
+  .overlay span { max-width: 330px; }
+}
+
+@media (max-height: 640px) and (orientation: landscape) {
+  .game-page { width: min(100% - 28px, 940px); padding: 14px 0 18px; }
+  .game-header { padding-bottom: 10px; }
+  .game-layout { gap: 24px; padding-top: 16px; }
+  .board-wrap { width: min(660px, 100%); padding: 10px; }
+  .bgrid { gap: 1px; padding: 4px; }
+  .side-panel { width: 185px; }
+  .controls { display: none; }
+}

@@ -67,6 +67,8 @@ let frameCount = 0;
 let state = "idle"; // idle | running | over
 let currentDifficulty = "normal";
 let invincible = 0;
+let lastTime = 0;
+let accumulator = 0;
 
 bestElement.textContent = best;
 
@@ -84,6 +86,10 @@ function makeStars() {
 
 function resetGame() {
   player = { x: width / 2, y: height - 60, width: 40, height: 36 };
+  Object.keys(keys).forEach((key) => { keys[key] = false; });
+  pointerTarget = null;
+  lastTime = 0;
+  accumulator = 0;
   bullets = [];
   enemies = [];
   particles = [];
@@ -161,11 +167,16 @@ const keys = {};
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(key)) {
+    if (key.startsWith("arrow")) event.preventDefault();
     keys[key] = true;
   }
 });
 window.addEventListener("keyup", (event) => {
   keys[event.key.toLowerCase()] = false;
+});
+window.addEventListener("blur", () => {
+  Object.keys(keys).forEach((key) => { keys[key] = false; });
+  pointerTarget = null;
 });
 
 // 触屏方向键（窄屏显示）：按住移动
@@ -484,7 +495,7 @@ function update() {
   enemyBullets = enemyBullets.filter((bullet) => {
     bullet.x += bullet.vx;
     bullet.y += bullet.vy;
-    return bullet.y < height + 20 && bullet.x > -20 && bullet.x < width + 20;
+    return bullet.y > -20 && bullet.y < height + 20 && bullet.x > -20 && bullet.x < width + 20;
   });
 
   if (invincible > 0) invincible -= 1;
@@ -668,8 +679,24 @@ function draw() {
   }
 }
 
-function loop() {
-  if (state === "running") update();
+const STEP = 1 / 60;
+
+function loop(now) {
+  if (!lastTime) lastTime = now;
+  let delta = (now - lastTime) / 1000;
+  lastTime = now;
+  if (delta > 0.1) delta = 0.1;
+  if (state === "running") {
+    accumulator += delta;
+    let guard = 0;
+    while (accumulator >= STEP && guard < 6) {
+      update();
+      accumulator -= STEP;
+      guard += 1;
+    }
+  } else {
+    accumulator = 0;
+  }
   draw();
   requestAnimationFrame(loop);
 }

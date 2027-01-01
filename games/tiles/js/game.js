@@ -168,8 +168,8 @@ function lowestRow() {
 
 function tap(x, y) {
   if (state !== "playing") return;
-  const lane = Math.floor(x / LANE_W);
-  if (lane < 0 || lane >= LANES) return;
+  if (x < 0 || x > W) return;
+  const lane = Math.min(LANES - 1, Math.floor(x / LANE_W));
 
   // 命中后的残影不再响应，避免连点误判
   const fading = rows.some((item) => item.hit && y >= item.y && y < item.y + TILE_H);
@@ -313,7 +313,7 @@ function render() {
     ctx.fillStyle = hintColor;
     ctx.font = '700 15px Manrope, "Noto Sans SC", sans-serif';
     ctx.textAlign = "center";
-    ctx.fillText("点击方块开始", W / 2, H - 90);
+    ctx.fillText("点击最下方黑块", W / 2, H - 90);
   }
 }
 

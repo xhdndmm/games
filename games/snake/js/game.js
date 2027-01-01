@@ -22,6 +22,7 @@ let score;
 let best = Number(localStorage.getItem("snake-best") || 0);
 let timer;
 let playing = false;
+let ended = false;
 let currentDifficulty = "normal";
 
 bestElement.textContent = best;
@@ -71,6 +72,7 @@ function startGame() {
   scoreElement.textContent = "0";
   food = randomFood();
   playing = true;
+  ended = false;
   overlay.hidden = true;
   draw();
   timer = setInterval(tick, difficultyConfig[currentDifficulty]);
@@ -79,6 +81,7 @@ function startGame() {
 function finishGame(win = false) {
   clearInterval(timer);
   playing = false;
+  ended = true;
   overlayTitle.textContent = win ? "你赢了！" : "游戏结束";
   overlayCopy.textContent = win ? `填满了整个棋盘，得分 ${score}` : `本局得分 ${score}`;
   overlay.querySelector("#start").textContent = "再来一局";
@@ -132,8 +135,17 @@ function setDirection(name) {
   const selected = directions[name];
   if (!selected) return;
   // 未开始时先启动，否则 direction 还没有值
-  if (!playing) startGame();
-  if (selected.x === -direction.x && selected.y === -direction.y) return;
+  if (!playing) {
+    if (ended) return;
+    startGame();
+  }
+  // 同时检查当前方向和已排队的下一步，避免快速两键绕过 180° 反向检查
+  if (
+    (selected.x === -direction.x && selected.y === -direction.y) ||
+    (selected.x === -nextDirection.x && selected.y === -nextDirection.y)
+  ) {
+    return;
+  }
   nextDirection = selected;
 }
 
@@ -147,18 +159,19 @@ document.querySelectorAll("[data-direction]").forEach((button) => {
 });
 document.addEventListener("keydown", (event) => {
   const keys = {
-    ArrowUp: "up",
+    arrowup: "up",
     w: "up",
-    ArrowDown: "down",
+    arrowdown: "down",
     s: "down",
-    ArrowLeft: "left",
+    arrowleft: "left",
     a: "left",
-    ArrowRight: "right",
+    arrowright: "right",
     d: "right",
   };
-  if (keys[event.key]) {
+  const key = event.key.toLowerCase();
+  if (keys[key]) {
     event.preventDefault();
-    setDirection(keys[event.key]);
+    setDirection(keys[key]);
   }
 });
 

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="珠玑妙算（Mastermind）：从六种颜色中猜出四位密码，颜色可以重复，根据黑钉和白钉的提示在十次内破解密码。" />
+    <title>珠玑妙算 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="mastermind">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 35</p>
+            <h1>珠玑妙算</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="game-board" id="board">
+            <div class="board-head">
+              <span>你的猜测</span>
+              <span class="board-sub">四位密码 · 颜色可重复</span>
+            </div>
+            <div class="current-row" id="current-row" aria-label="当前猜测"></div>
+            <div class="guess-actions">
+              <button id="submit" class="guess-submit" type="button">提交猜测</button>
+              <button id="backspace" class="guess-tool" type="button">退格</button>
+              <button id="clear" class="guess-tool" type="button">清空</button>
+            </div>
+            <div class="palette" id="palette" aria-label="颜色选择"></div>
+            <div class="history-head">
+              <span>猜测记录</span>
+              <span>● 位置正确　○ 颜色正确位置不对</span>
+            </div>
+            <div class="history" id="history" aria-label="猜测历史"></div>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">珠玑妙算</strong>
+            <span id="overlay-copy">电脑会藏起一个四位颜色密码，颜色可以重复。每次提交后，黑钉表示颜色和位置都正确，白钉表示颜色正确但位置不对。你有 10 次机会在 6 种颜色中破解它。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已猜次数</span><strong id="guess-count">0</strong></div>
+          <div class="stat"><span>剩余机会</span><strong id="guesses-left">10</strong></div>
+          <div class="stat"><span>最佳成绩</span><strong id="best">--</strong></div>
+          <div class="legend">
+            <span>颜色对照</span>
+            <div class="legend-keys" id="legend"></div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击颜色填入下一个空位</p>
+            <p>点击已填的圆点可以取下来</p>
+            <p>键盘 1–6 选色，Backspace 退格，Enter 提交</p>
+            <p>黑钉：颜色和位置都对</p>
+            <p>白钉：颜色对但位置不对</p>
+            <p>10 次内猜中四位密码即获胜</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

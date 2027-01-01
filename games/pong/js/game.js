@@ -192,11 +192,11 @@ function update(dt) {
     deflect(aiPaddle, -1);
   }
 
-  if (ball.x < -30) {
+  if (ball.x < -BALL_R) {
     point("ai");
     return;
   }
-  if (ball.x > W + 30) {
+  if (ball.x > W + BALL_R) {
     point("player");
     return;
   }
@@ -441,6 +441,7 @@ document.addEventListener("keyup", (event) => {
 window.addEventListener("blur", () => keys.clear());
 
 startButton.addEventListener("click", start);
+restartButton.addEventListener("click", start);
 
 soundButton.addEventListener("click", () => {
   soundOn = !soundOn;

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="青蛙过河（Frogger）：躲开车流，踩着浮木渡过河流，把青蛙安全送回对岸的五个家，支持键盘、方向按钮与触屏操作。" />
+    <title>青蛙过河 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="frogger">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 39</p>
+            <h1>青蛙过河</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <canvas id="board" width="440" height="560" aria-label="青蛙过河游戏区域"></canvas>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">青蛙过河</strong>
+            <span id="overlay-copy">用方向键或屏幕按钮移动青蛙。穿过下方车流，踩在浮木上渡过河流，最后跳进上方五个家门之一。每只青蛙限时 30 秒，共有 3 条命；把五只青蛙都送回家就能进入下一关。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>分数</span><strong id="score">0</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">0</strong></div>
+          <div class="stat"><span>生命</span><strong id="lives">3</strong></div>
+          <div class="stat"><span>关卡</span><strong id="level">1</strong></div>
+          <div class="stat"><span>剩余时间</span><strong id="timer">30.0</strong></div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>方向键 / WASD 或下方按钮移动</p>
+            <p>马路上的汽车会撞到青蛙</p>
+            <p>河里只能踩在浮木上，浮木会带着青蛙漂</p>
+            <p>跳过马路后每前进一行 +10 分</p>
+            <p>进入空家门 +50 分并重置下一只青蛙</p>
+            <p>五只青蛙全部回家进入下一关，速度更快</p>
+          </div>
+        </aside>
+      </section>
+      <div class="pad" id="pad" aria-label="方向控制">
+        <button data-dir="left" type="button" aria-label="向左">◀</button>
+        <div class="pad-col">
+          <button data-dir="up" type="button" aria-label="向上">▲</button>
+          <button data-dir="down" type="button" aria-label="向下">▼</button>
+        </div>
+        <button data-dir="right" type="button" aria-label="向右">▶</button>
+      </div>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

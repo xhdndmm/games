@@ -1,0 +1,151 @@
+:root {
+  --ink: #18231f;
+  --muted: #718079;
+  --paper: #f7f8f3;
+  --teal: #0e6b62;
+  --coral: #f1745f;
+  --lime: #d8f45c;
+  --yellow: #f7c84b;
+  --line: #dfe5df;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Noto Sans SC", sans-serif; }
+
+button { font: inherit; cursor: pointer; }
+
+.overlay[hidden] { display: none; }
+
+.game-page { width: min(980px, calc(100% - 36px)); margin: 0 auto; padding: 32px 0 65px; }
+
+.game-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 27px; border-bottom: 1px solid var(--line); }
+
+.back-link { color: var(--muted); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 700; text-decoration: none; }
+
+.back-link:hover { color: var(--coral); }
+
+.game-title { display: flex; gap: 12px; align-items: center; }
+
+.title-mark { display: grid; width: 29px; height: 29px; place-items: center; background: var(--lime); border-radius: 50%; font-size: 23px; }
+
+.game-title p { margin: 0 0 2px; color: var(--teal); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 0.13em; }
+
+h1 { margin: 0; font-size: 25px; letter-spacing: -0.07em; }
+
+.restart-button { padding: 10px 15px; color: #fff; background: var(--ink); border: 0; border-radius: 4px; font-size: 12px; font-weight: 700; }
+
+.restart-button:hover { background: var(--teal); }
+
+.game-layout { display: flex; gap: 38px; justify-content: center; align-items: flex-start; padding-top: 40px; }
+
+.board-wrap { position: relative; width: min(620px, 100%); padding: 18px; background: var(--ink); border-radius: 16px; box-shadow: 14px 14px 0 var(--coral); }
+
+.mancala-board { display: grid; grid-template-columns: 1fr repeat(6, 1.05fr) 1fr; grid-template-rows: repeat(2, minmax(84px, 1fr)); gap: 8px; width: 100%; padding: 10px; background: #2a2118; border-radius: 10px; box-shadow: inset 0 0 0 2px #3d2f21; }
+
+.pit, .store { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; color: #fff; border: 0; border-radius: 999px; }
+
+.pit { padding: 4px 0; background: #3a2d20; box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 2px #54412f; transition: background 0.15s ease, transform 0.1s ease; }
+
+.pit:hover:not(:disabled) { background: #4b3a29; }
+
+.pit:active:not(:disabled) { transform: scale(0.95); }
+
+.pit:disabled { cursor: default; opacity: 0.88; }
+
+.pit.player { box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(42, 167, 154, 0.75); }
+
+.pit.opponent { box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 2px rgba(241, 116, 95, 0.65); }
+
+.pit.last { background: #4b3a29; box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 2px var(--lime); }
+
+.pit-name { color: #c8b79d; font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 9px; font-weight: 700; white-space: nowrap; }
+
+.pit strong { font-family: Manrope, sans-serif; font-size: clamp(17px, 2.5vw, 25px); line-height: 1; }
+
+.store { background: #263d37; box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #3e675d; padding: 10px 4px; }
+
+.store.opponent { background: #3d2a25; box-shadow: inset 0 5px 12px rgba(0, 0, 0, 0.45), inset 0 0 0 2px #6b4037; }
+
+.store-label { color: #cfe0d8; font-size: 10px; font-weight: 700; }
+
+.store strong { font-family: Manrope, sans-serif; font-size: clamp(24px, 3vw, 34px); line-height: 1.1; color: var(--lime); }
+
+.store.opponent strong { color: #ffb3a3; }
+
+.board-hint { margin: 14px 4px 0; color: #a9b8b2; font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; line-height: 1.6; }
+
+.overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 26px; color: #fff; background: rgba(24, 35, 31, 0.95); border-radius: 16px; text-align: center; }
+
+.overlay strong { font-size: 24px; }
+
+.overlay span { max-width: 420px; color: #c1d0ca; font-size: 12px; line-height: 1.85; white-space: pre-line; }
+
+.overlay button { margin-top: 6px; padding: 11px 24px; color: #12201b; background: var(--lime); border: 0; border-radius: 3px; font-weight: 800; }
+
+.turn-row { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+
+.turn-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--teal); }
+
+.turn-dot.p2 { background: var(--coral); }
+
+.turn-dot.idle { background: var(--muted); }
+
+.turn-row strong { flex: 1; font-size: 12px; }
+
+.turn-row span:last-child { color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 10px; white-space: nowrap; }
+
+.stat { display: flex; align-items: end; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); }
+
+.stat span { color: var(--muted); font-size: 12px; }
+
+.stat strong { font-family: Manrope, sans-serif; font-size: 25px; }
+
+.difficulty { padding: 15px 0; border-bottom: 1px solid var(--line); }
+
+.difficulty > span { color: var(--muted); font-size: 12px; }
+
+.difficulty-selector { display: flex; gap: 5px; margin-top: 10px; }
+
+.difficulty-button { flex: 1; padding: 7px 0; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; font-weight: 700; }
+
+.difficulty-button.active { color: #fff; background: var(--ink); border-color: var(--ink); }
+
+.actions { display: flex; gap: 8px; padding-top: 16px; }
+
+.actions button { flex: 1; padding: 9px 6px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; font-weight: 700; }
+
+.actions button:hover { color: var(--teal); border-color: var(--teal); }
+
+.controls { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+.controls > span { color: var(--muted); font-size: 12px; }
+
+.controls p { margin: 9px 0 0; color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; }
+
+@media (max-width: 760px) {
+  .game-page { width: min(100% - 20px, 560px); padding-top: 22px; }
+  .game-header { flex-wrap: wrap; gap: 18px; }
+  .game-title { order: -1; width: 100%; }
+  .game-layout { display: block; padding-top: 26px; }
+  .board-wrap { width: 100%; margin: 0 auto; padding: 10px; box-shadow: 8px 8px 0 var(--coral); }
+  .mancala-board { gap: 5px; padding: 6px; grid-template-rows: repeat(2, minmax(66px, 1fr)); }
+  .pit-name { font-size: 8px; }
+  .store-label { font-size: 9px; }
+  .side-panel { width: 100%; padding-top: 26px; }
+  .side-panel .stat { display: inline-flex; flex-direction: column; align-items: flex-start; width: 48%; gap: 2px; padding: 10px 0; border-bottom: 0; vertical-align: top; }
+  .side-panel .stat strong { display: block; font-size: 20px; }
+  .difficulty, .actions { border-top: 1px solid var(--line); }
+  .actions button { padding: 11px 6px; }
+  .controls { display: none; }
+}
+
+@media (max-height: 600px) and (orientation: landscape) {
+  .game-page { width: min(100% - 28px, 940px); padding: 14px 0 18px; }
+  .game-header { padding-bottom: 10px; }
+  .game-layout { gap: 26px; padding-top: 16px; }
+  .board-wrap { width: min(600px, 100%); padding: 10px; }
+  .mancala-board { grid-template-rows: repeat(2, minmax(64px, 1fr)); }
+  .side-panel { width: 190px; }
+  .controls { display: none; }
+}

@@ -29,7 +29,7 @@ from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.support.ui import WebDriverWait  # noqa: F401  (保留给未来显式等待)
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_GAME_COUNT = 33
+EXPECTED_GAME_COUNT = 41
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +229,7 @@ def click_start(driver):
 # ---------------------------------------------------------------------------
 def test_homepage(driver, base_url):
     open_path(driver, base_url, "/index.html")
-    wait_js(driver, f"return document.querySelectorAll('.game-card').length === {EXPECTED_GAME_COUNT}", message="首页游戏卡片数量不是 33")
+    wait_js(driver, f"return document.querySelectorAll('.game-card').length === {EXPECTED_GAME_COUNT}", message=f"首页游戏卡片数量不是 {EXPECTED_GAME_COUNT}")
 
     source = js(driver, "return games.map(game => ({ title: game.title, path: game.path, category: game.category }));")
     check(len(source) == EXPECTED_GAME_COUNT, f"games 列表数量应为 {EXPECTED_GAME_COUNT}，实际 {len(source)}")
@@ -250,8 +250,8 @@ def test_homepage(driver, base_url):
         [card["title"] for card in cards] != [game["title"] for game in source],
         "主页游戏顺序应随机打乱，不应与源列表顺序完全相同",
     )
-    check(cards[0]["meta"].startswith("01 / 33"), f"卡片序号异常：{cards[0]['meta']}")
-    check(js(driver, "return document.querySelector('#game-count').textContent.trim();") == "33", "首页计数应为 33")
+    check(cards[0]["meta"].startswith(f"01 / {EXPECTED_GAME_COUNT}"), f"卡片序号异常：{cards[0]['meta']}")
+    check(js(driver, "return document.querySelector('#game-count').textContent.trim();") == str(EXPECTED_GAME_COUNT), f"首页计数应为 {EXPECTED_GAME_COUNT}")
 
     # 换一批：顺序必然变化，且仍然是全部游戏的排列
     before = [card["title"] for card in cards]
@@ -636,7 +636,1786 @@ def test_game_rules(driver, base_url):
     check(pipes["solved"] and pipes["degree"] == pipes["expected"], f"接水管生成解检查失败：{pipes}")
     print("  ✓ 接水管：生成树解与度数校验")
 
+    # 汉诺塔：非法移动、悔棋与最优步数
+    open_path(driver, base_url, "/games/hanoi/index.html")
+    driver.find_element(By.CSS_SELECTOR, '#disk-picker .difficulty-button[data-disks="3"]').click()
+    wait_js(driver, "return state === 'playing' && n === 3 && pegs[0].length === 3;")
+    hanoi = js(
+        driver,
+        """
+        const initial = pegs.map(p => p.slice());
+        const okFirst = moveDisk(0, 2);
+        const illegal = moveDisk(0, 2);
+        const afterIllegal = moves;
+        undo();
+        const restored = JSON.stringify(pegs) === JSON.stringify(initial) && moves === 0;
+        let guard = 0;
+        while (state === 'playing' && guard < 30) {
+          const move = optimalNextMove();
+          if (!move) break;
+          moveDisk(move.from, move.to);
+          guard += 1;
+        }
+        return {
+          okFirst,
+          illegalOk: illegal === false && afterIllegal === 1,
+          restored,
+          solved: state === 'over' && pegs[2].join(',') === '3,2,1',
+          moves,
+          guard,
+          overlay: !document.querySelector('#overlay').hidden,
+        };
+        """,
+    )
+    check(hanoi["okFirst"] and hanoi["illegalOk"], f"汉诺塔非法移动检查失败：{hanoi}")
+    check(hanoi["restored"], f"汉诺塔悔棋检查失败：{hanoi}")
+    check(hanoi["solved"] and hanoi["moves"] == 7 and hanoi["guard"] == 7 and hanoi["overlay"], f"汉诺塔三盘最优解检查失败：{hanoi}")
+    print("  ✓ 汉诺塔：移动规则、悔棋与三盘七步最优解")
+
+    # 珠玑妙算：黑钉/白钉计分、真实点击猜中与十次失败
+    open_path(driver, base_url, "/games/mastermind/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && history.length === 0;")
+    scores = js(
+        driver,
+        """
+        return [
+          scoreGuess([0, 0, 1, 2], [0, 1, 0, 2]),
+          scoreGuess([0, 1, 2, 3], [0, 1, 3, 2]),
+          scoreGuess([0, 0, 0, 0], [0, 1, 2, 3]),
+        ];
+        """,
+    )
+    check(
+        scores == [{"black": 2, "white": 2}, {"black": 2, "white": 2}, {"black": 1, "white": 0}],
+        f"珠玑妙算计分错误：{scores}",
+    )
+    js(driver, "secret = [0, 1, 2, 3]; currentGuess = []; history = []; render();")
+    for color in (0, 1, 2, 3):
+        driver.find_element(By.CSS_SELECTOR, f'.color-button[data-color="{color}"]').click()
+    wait_js(driver, "return currentGuess.length === 4;", message="珠玑妙算点击颜色未填满四位")
+    driver.find_element(By.ID, "submit").click()
+    wait_js(driver, "return state === 'over' && history.length === 1 && history[0].black === 4 && !document.querySelector('#overlay').hidden;", message="珠玑妙算猜中后未结算")
+    mastermind = js(
+        driver,
+        """
+        const winTitle = document.querySelector('#overlay-title').textContent.trim();
+        newGame(true);
+        secret = [0, 0, 0, 0];
+        for (let i = 0; i < 10; i += 1) {
+          currentGuess = [1, 1, 1, 1];
+          submitGuess();
+        }
+        return {
+          winTitle,
+          loseOk: state === 'over' && history.length === 10 && document.querySelector('#overlay-copy').textContent.includes('密码是'),
+          overlay: !document.querySelector('#overlay').hidden,
+        };
+        """,
+    )
+    check(mastermind["winTitle"] == "密码破解！", f"珠玑妙算胜利标题错误：{mastermind}")
+    check(mastermind["loseOk"] and mastermind["overlay"], f"珠玑妙算十次失败结算错误：{mastermind}")
+    print("  ✓ 珠玑妙算：黑白钉计分、点击猜中与十次失败")
+
+    # 太空侵略者：激光击落侵略者计分、生命耗尽结束
+    open_path(driver, base_url, "/games/invaders/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && invaders.length === 40 && lives === 3;")
+    invaders_result = js(
+        driver,
+        """
+        const target = invaders.find(inv => inv.alive && inv.row === 4);
+        const rect = invaderRect(target);
+        bullets = [{ x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 + 40, w: 4, h: 14, vy: -500 }];
+        const before = aliveInvaders().length;
+        let guard = 0;
+        while (target.alive && guard < 60) {
+          step(0.01);
+          guard += 1;
+        }
+        const shot = { killed: !target.alive, score, before, after: aliveInvaders().length, value: target.score };
+        newGame(true);
+        lives = 1;
+        player.x = 244;
+        enemyBullets = [{ x: 244, y: PLAYER_Y - 30, w: 4, h: 12, vy: 250 }];
+        guard = 0;
+        while (state === 'playing' && guard < 40) {
+          step(0.01);
+          guard += 1;
+        }
+        return {
+          shot,
+          dead: state === 'over' && lives === 0 && !document.querySelector('#overlay').hidden,
+        };
+        """,
+    )
+    check(invaders_result["shot"]["killed"] and invaders_result["shot"]["after"] == invaders_result["shot"]["before"] - 1, f"太空侵略者击落检查失败：{invaders_result}")
+    check(invaders_result["shot"]["score"] == invaders_result["shot"]["value"], f"太空侵略者计分错误：{invaders_result}")
+    check(invaders_result["dead"], f"太空侵略者生命耗尽未结束：{invaders_result}")
+    print("  ✓ 太空侵略者：击落计分与生命耗尽结束")
+
+    # 点格棋：围格得分、额外回合、AI 优先吃格与真实点击画线
+    open_path(driver, base_url, "/games/dots/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && size === 4 && turn === 1 && totalEdges() === 40;")
+    driver.find_element(By.CSS_SELECTOR, '#mode-picker button[data-mode="pvp"]').click()
+    wait_js(driver, "return state === 'playing' && mode === 'pvp' && turn === 1;")
+    driver.find_element(By.CSS_SELECTOR, 'button.edge.h[data-r="0"][data-c="0"]').click()
+    wait_js(driver, "return hEdges[0] === 1 && turn === 2 && moves === 1;", message="点格棋点击画线未生效")
+    dots_result = js(
+        driver,
+        """
+        mode = 'pvp';
+        newGame(true);
+        const first = placeEdge('h', 0, 0, 1);
+        const second = placeEdge('v', 0, 0, 1);
+        const third = placeEdge('v', 0, 1, 1);
+        const before = boxes[0];
+        const last = placeEdge('h', 1, 0, 1);
+        const dup = placeEdge('h', 0, 0, 1).ok;
+        const pure = {
+          before,
+          claimed: last.claimed.length,
+          owner: boxes[0],
+          dup,
+          firstThree: first.claimed.length + second.claimed.length + third.claimed.length,
+        };
+
+        newGame(true);
+        placeEdge('h', 0, 0, 1);
+        placeEdge('v', 0, 0, 1);
+        placeEdge('v', 0, 1, 1);
+        playEdge('h', 1, 0);
+        const afterClaim = { p1Score, turn, moves, owner: boxes[0] };
+        playEdge('h', 1, 1);
+        const afterMiss = { p1Score, turn, moves };
+
+        newGame(true);
+        placeEdge('h', 0, 0, 2);
+        placeEdge('v', 0, 0, 2);
+        placeEdge('v', 0, 1, 2);
+        const ai = chooseAIMove();
+        return { pure, afterClaim, afterMiss, ai };
+        """,
+    )
+    check(
+        dots_result["pure"] == {"before": 0, "claimed": 1, "owner": 1, "dup": False, "firstThree": 0},
+        f"点格棋围格逻辑错误：{dots_result}",
+    )
+    check(
+        dots_result["afterClaim"] == {"p1Score": 1, "turn": 1, "moves": 1, "owner": 1},
+        f"点格棋围格后额外回合错误：{dots_result}",
+    )
+    check(
+        dots_result["afterMiss"] == {"p1Score": 1, "turn": 2, "moves": 2},
+        f"点格棋未围格未换手：{dots_result}",
+    )
+    check(
+        dots_result["ai"] == {"kind": "h", "r": 1, "c": 0},
+        f"点格棋 AI 未优先占据可完成方格：{dots_result}",
+    )
+    print("  ✓ 点格棋：画线围格、额外回合与 AI 吃格")
+
     assert_no_browser_errors(driver, "规则测试")
+
+
+
+def test_extended_rules(driver, base_url):
+    """补齐此前未覆盖的 19 款游戏规则，以及关键回归断言。"""
+
+    # 五子棋：真实点击坐标映射、横线五连、长连算胜、AI 必堵
+    open_path(driver, base_url, "/games/gomoku/index.html")
+    wait_js(driver, "return Array.isArray(board) && board.length === 15 && moveCount === 0;")
+    gomoku_click = js(
+        driver,
+        """
+        const rect = canvas.getBoundingClientRect();
+        const x = padding + 7 * spacing;
+        const y = padding + 7 * spacing;
+        canvas.dispatchEvent(new MouseEvent('click', {
+          bubbles: true,
+          clientX: rect.left + x * (rect.width / canvas.width),
+          clientY: rect.top + y * (rect.height / canvas.height),
+        }));
+        return { value: board[7][7], moveCount };
+        """,
+    )
+    check(gomoku_click == {"value": 1, "moveCount": 1}, f"五子棋点击落子坐标映射错误：{gomoku_click}")
+    gomoku = js(
+        driver,
+        """
+        applyMove(14, 14, 2);
+        applyMove(7, 8, 1);
+        applyMove(13, 14, 2);
+        applyMove(7, 9, 1);
+        applyMove(12, 14, 2);
+        applyMove(7, 10, 1);
+        applyMove(11, 14, 2);
+        applyMove(7, 11, 1);
+        const win = {
+          over: gameOver,
+          status: document.querySelector('#status').textContent.trim(),
+          moves: document.querySelector('#moves').textContent.trim(),
+          rejected: applyMove(5, 5, 2) === false,
+        };
+        resetGame();
+        for (let c = 0; c < 6; c += 1) board[7][c] = 1;
+        const overline = hasWon(7, 2, 1);
+        resetGame();
+        for (let c = 3; c <= 6; c += 1) board[7][c] = 1;
+        const block = chooseBestMove();
+        return { win, overline, block };
+        """,
+    )
+    check(gomoku["win"]["over"] and gomoku["win"]["status"] == "黑方获胜", f"五子棋横线五连判胜失败：{gomoku}")
+    check(gomoku["win"]["moves"] == "第 9 手" and gomoku["win"]["rejected"], f"五子棋终局锁定错误：{gomoku}")
+    check(gomoku["overline"], "五子棋长连应算胜")
+    check(gomoku["block"]["row"] == 7 and gomoku["block"]["column"] in (2, 7), f"五子棋 AI 未优先封堵四连：{gomoku}")
+    print("  ✓ 五子棋：坐标落子、五连/长连判胜与 AI 封堵")
+
+    # 贪吃蛇：吃食得分、允许进尾格、反向输入队列、结束后不自动重开、大写 WASD
+    open_path(driver, base_url, "/games/snake/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return playing === true && snake.length === 3;")
+    snake = js(
+        driver,
+        """
+        const results = {};
+        startGame();
+        food = { x: 8, y: 8 };
+        score = 0;
+        tick();
+        results.eat = { score, length: snake.length };
+
+        startGame();
+        snake = [{ x: 5, y: 5 }, { x: 5, y: 6 }, { x: 4, y: 6 }, { x: 4, y: 5 }];
+        direction = { x: -1, y: 0 };
+        nextDirection = { x: -1, y: 0 };
+        food = { x: 0, y: 0 };
+        tick();
+        results.tail = { alive: playing, head: snake[0], length: snake.length };
+
+        startGame();
+        direction = { x: 1, y: 0 };
+        nextDirection = { x: 1, y: 0 };
+        food = { x: 0, y: 0 };
+        setDirection('up');
+        setDirection('left');
+        const queued = nextDirection;
+        tick();
+        results.queue = { queued, direction, alive: playing, head: snake[0] };
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'W', bubbles: true }));
+        results.upper = nextDirection;
+
+        finishGame();
+        const endScore = score;
+        setDirection('up');
+        results.ended = { overlay: !overlay.hidden, playing, scoreSame: score === endScore };
+        results.scoreSaved = Number(localStorage.getItem('snake-best') || 0) >= 0;
+        return results;
+        """,
+    )
+    check(snake["eat"] == {"score": 10, "length": 4}, f"贪吃蛇吃食得分/增长错误：{snake}")
+    check(snake["tail"]["alive"] and snake["tail"]["head"] == {"x": 4, "y": 5} and snake["tail"]["length"] == 4, f"贪吃蛇不应阻止进入正在移开的尾格：{snake}")
+    check(snake["queue"]["queued"] == {"x": 0, "y": -1} and snake["queue"]["direction"] == {"x": 0, "y": -1}, f"贪吃蛇快速反向输入队列错误：{snake}")
+    check(snake["queue"]["alive"] and snake["queue"]["head"] == {"x": 7, "y": 7}, f"贪吃蛇快速连按不应撞进颈部：{snake}")
+    check(snake["ended"]["overlay"] and not snake["ended"]["playing"], f"贪吃蛇结束后按方向键不应绕过结算：{snake}")
+    print("  ✓ 贪吃蛇：吃食、尾格、反向队列与结束状态")
+
+    # 打飞机：敌弹越界回收、护盾挡一次、火力上限与失焦清键
+    open_path(driver, base_url, "/games/plane/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'running';")
+    plane = js(
+        driver,
+        """
+        resetGame();
+        state = 'running';
+        enemyBullets = [{ x: 100, y: -30, width: 3, height: 10, vx: 0, vy: -4 }];
+        update();
+        const cleanup = enemyBullets.length === 0;
+
+        resetGame();
+        state = 'running';
+        lives = 3;
+        shield = shieldDuration;
+        hitPlayer();
+        const shieldHit = { lives, shield, invincible };
+        invincible = 0;
+        hitPlayer();
+        const realHit = { lives, invincible };
+
+        weaponLevel = 1;
+        bullets = [];
+        fire();
+        const level1 = bullets.length;
+        weaponLevel = 10;
+        bullets = [];
+        fire();
+        const level10 = bullets.length;
+
+        keys.arrowleft = true;
+        window.dispatchEvent(new Event('blur'));
+        const blurCleared = keys.arrowleft === false;
+        state = 'over';
+        return { cleanup, shieldHit, realHit, level1, level10, blurCleared };
+        """,
+    )
+    check(plane["cleanup"], "打飞机向上飞出的敌弹未被回收")
+    check(plane["shieldHit"] == {"lives": 3, "shield": 0, "invincible": 45}, f"打飞机护盾挡击逻辑错误：{plane}")
+    check(plane["realHit"] == {"lives": 2, "invincible": 90}, f"打飞机无护盾受击逻辑错误：{plane}")
+    check(plane["level1"] == 2 and plane["level10"] == 12, f"打飞机火力弹道数量错误：{plane}")
+    check(plane["blurCleared"], "打飞机窗口失焦后按键未清空")
+    print("  ✓ 打飞机：敌弹回收、护盾、火力弹道与失焦清键")
+
+    # 2048：合并与单次合并规则、无路可走检测
+    open_path(driver, base_url, "/games/2048/index.html")
+    js(driver, "startGame();")
+    game2048 = js(
+        driver,
+        """
+        function resetBoard() {
+          boardEl.querySelectorAll('.tile').forEach(el => el.remove());
+          grid = emptyGrid();
+          tiles = [];
+          score = 0;
+          over = false;
+          won = false;
+          keepPlaying = false;
+        }
+        resetBoard();
+        createTile(0, 0, 2, false);
+        createTile(0, 1, 2, false);
+        createTile(0, 2, 4, false);
+        createTile(0, 3, 4, false);
+        move('left');
+        const row = grid[0].filter(Boolean).map(t => t.value);
+        const merge = { score, firstTwo: row.slice(0, 2), count: row.length };
+
+        resetBoard();
+        for (let c = 0; c < 4; c += 1) createTile(0, c, 2, false);
+        move('left');
+        const row2 = grid[0].filter(Boolean).map(t => t.value);
+        const doubleMerge = { score, firstTwo: row2.slice(0, 2) };
+
+        grid = emptyGrid();
+        for (let r = 0; r < SIZE; r += 1) {
+          for (let c = 0; c < SIZE; c += 1) {
+            grid[r][c] = { r, c, value: (r + c) % 2 === 0 ? 2 : 4 };
+          }
+        }
+        const noMove = canMove();
+        grid[0][1].value = 2;
+        const hasMove = canMove();
+        return { merge, doubleMerge, noMove, hasMove };
+        """,
+    )
+    check(game2048["merge"]["score"] == 12 and game2048["merge"]["firstTwo"] == [4, 8], f"2048 合并计分错误：{game2048}")
+    check(game2048["doubleMerge"] == {"score": 8, "firstTwo": [4, 4]}, f"2048 同一方块不应连续合并两次：{game2048}")
+    check(game2048["noMove"] is False and game2048["hasMove"] is True, f"2048 无路可走判定错误：{game2048}")
+    print("  ✓ 2048：合并计分、单次合并与无路可走判定")
+
+    # 打砖块：击砖得分、挡板反弹、过关与生命耗尽
+    open_path(driver, base_url, "/games/breakout/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && bricks.length > 0;")
+    breakout = js(
+        driver,
+        """
+        const before = bricks.length;
+        const brick = bricks[Math.floor(bricks.length / 2)];
+        ball.x = brick.x + brick.w / 2;
+        ball.y = brick.y + brick.h / 2;
+        ball.vx = 50;
+        ball.vy = -50;
+        stepPhysics(1 / 120);
+        const hitBrick = { decreased: bricks.length === before - 1, score };
+
+        paddle.x = W / 2 - paddle.w / 2;
+        ball.x = paddle.x + paddle.w / 2;
+        ball.y = paddle.y - ball.r + 1;
+        ball.vx = 0;
+        ball.vy = 200;
+        stepPhysics(1 / 120);
+        const bounce = { vy: ball.vy, vx: ball.vx };
+
+        newGame();
+        bricks = [];
+        ball.x = W / 2;
+        ball.y = H / 2;
+        ball.vx = 0;
+        ball.vy = 0;
+        state = 'playing';
+        stepPhysics(1 / 120);
+        const advance = {
+          level,
+          state,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+          bricks: bricks.length,
+        };
+
+        newGame();
+        state = 'playing';
+        lives = 1;
+        ball.x = W / 2;
+        ball.y = H + ball.r + 5;
+        ball.vx = 0;
+        ball.vy = 100;
+        stepPhysics(1 / 120);
+        const lost = { state, lives, overlay: !overlay.hidden };
+        return { hitBrick, bounce, advance, lost };
+        """,
+    )
+    check(breakout["hitBrick"] == {"decreased": True, "score": 10}, f"打砖块击砖得分错误：{breakout}")
+    check(breakout["bounce"]["vy"] < 0, f"打砖块挡板反弹错误：{breakout}")
+    check(breakout["advance"]["level"] == 2 and breakout["advance"]["overlay"] and breakout["advance"]["title"] == "第 2 关", f"打砖块过关流程错误：{breakout}")
+    check(breakout["advance"]["bricks"] == 6 * 9, f"打砖块第二关砖块数量错误：{breakout}")
+    check(breakout["lost"]["state"] == "over" and breakout["lost"]["lives"] == 0 and breakout["lost"]["overlay"], f"打砖块生命耗尽结算错误：{breakout}")
+    print("  ✓ 打砖块：击砖、反弹、过关与生命耗尽")
+
+    # 记忆翻牌：真实点击配对/错配翻回、完成结算与切难度重置
+    open_path(driver, base_url, "/games/memory/index.html")
+    wait_js(driver, "return cards.length === 12 && document.querySelectorAll('#board .card').length === 12;")
+    memory_deck = js(
+        driver,
+        """
+        const counts = {};
+        cards.forEach(card => { counts[card.symbol] = (counts[card.symbol] || 0) + 1; });
+        return { pairs: Object.values(counts).every(v => v === 2), kinds: Object.keys(counts).length };
+        """,
+    )
+    check(memory_deck == {"pairs": True, "kinds": 6}, f"记忆翻牌初始牌组错误：{memory_deck}")
+    pair = js(
+        driver,
+        """
+        const seen = new Map();
+        for (let i = 0; i < cards.length; i += 1) {
+          const symbol = cards[i].symbol;
+          if (seen.has(symbol)) return [seen.get(symbol), i];
+          seen.set(symbol, i);
+        }
+        return null;
+        """,
+    )
+    memory_cards = driver.find_elements(By.CSS_SELECTOR, "#board .card")
+    memory_cards[pair[0]].click()
+    memory_cards[pair[1]].click()
+    wait_js(driver, "return matchedPairs === 1 && moves === 1 && lock === false;", timeout=5, message="记忆翻牌相同图案未配对")
+    wrong_pair = js(
+        driver,
+        """
+        const unmatched = cards.map((card, index) => ({ card, index })).filter(item => !item.card.matched);
+        for (let i = 0; i < unmatched.length; i += 1) {
+          for (let j = i + 1; j < unmatched.length; j += 1) {
+            if (unmatched[i].card.symbol !== unmatched[j].card.symbol) return [unmatched[i].index, unmatched[j].index];
+          }
+        }
+        return null;
+        """,
+    )
+    memory_cards = driver.find_elements(By.CSS_SELECTOR, "#board .card")
+    memory_cards[wrong_pair[0]].click()
+    memory_cards[wrong_pair[1]].click()
+    wait_js(driver, "return moves === 2 && matchedPairs === 1 && lock === false && firstCard === null && secondCard === null && document.querySelectorAll('#board .card.wrong').length === 0;", timeout=5, message="记忆翻牌错配未翻回")
+    last_pair = js(
+        driver,
+        """
+        const remaining = cards.filter(card => !card.matched);
+        const symbol = remaining[0].symbol;
+        const keep = remaining.filter(card => card.symbol === symbol);
+        cards.forEach(card => {
+          if (card !== keep[0] && card !== keep[1]) {
+            card.matched = true;
+            card.el.classList.add('matched');
+          }
+        });
+        matchedPairs = totalPairs - 1;
+        moves = 5;
+        updateHud();
+        return [cards.indexOf(keep[0]), cards.indexOf(keep[1])];
+        """,
+    )
+    memory_cards = driver.find_elements(By.CSS_SELECTOR, "#board .card")
+    memory_cards[last_pair[0]].click()
+    memory_cards[last_pair[1]].click()
+    wait_js(driver, "return matchedPairs === totalPairs && !document.querySelector('#overlay').hidden;", timeout=5, message="记忆翻牌全部配对后未结算")
+    memory_done = js(
+        driver,
+        "return { title: document.querySelector('#overlay-title').textContent.trim(), best: localStorage.getItem('playground-memory-best-easy') };",
+    )
+    check(memory_done["title"] == "全部配对成功！" and memory_done["best"] == "6", f"记忆翻牌结算/最佳步数错误：{memory_done}")
+    js(driver, "document.querySelector('.difficulty-button[data-level=\"hard\"]').click();")
+    wait_js(driver, "return cards.length === 20 && moves === 0 && matchedPairs === 0 && lock === false;", message="记忆翻牌切换难度未重置")
+    check(js(driver, "return new Set(cards.map(c => c.symbol)).size === 10;"), "记忆翻牌困难难度应有 10 对图案")
+    print("  ✓ 记忆翻牌：真实配对/错配、完成结算与难度切换")
+
+    # 打地鼠：命中与收洞双击不破连击、炸弹扣分、结束清理计时器
+    open_path(driver, base_url, "/games/whack/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    whack = js(
+        driver,
+        """
+        const normal = moles[0];
+        resetMole(normal);
+        normal.state = 'up';
+        normal.type = 'normal';
+        normal.downAt = elapsed + 5000;
+        normal.el.className = 'mole up';
+        whack(0);
+        const first = { score, combo, clicks, hits, moleState: normal.state };
+        whack(0);
+        const doubleHit = { score, combo, clicks, hits };
+
+        const bomb = moles[1];
+        resetMole(bomb);
+        bomb.state = 'up';
+        bomb.type = 'bomb';
+        bomb.downAt = elapsed + 5000;
+        bomb.el.className = 'mole up bomb';
+        whack(1);
+        const bombResult = { score, combo, clicks, hits, moleState: bomb.state };
+
+        end();
+        const ended = {
+          state,
+          overlay: !overlay.hidden,
+          cleaned: moles.every(mole => mole.timer === null && mole.state === 'down'),
+        };
+        return { first, doubleHit, bombResult, ended };
+        """,
+    )
+    check(whack["first"] == {"score": 1, "combo": 1, "clicks": 1, "hits": 1, "moleState": "hit"}, f"打地鼠命中结算错误：{whack}")
+    check(whack["doubleHit"] == {"score": 1, "combo": 1, "clicks": 1, "hits": 1}, f"打地鼠收洞期间再次点击不应清零连击：{whack}")
+    check(whack["bombResult"]["score"] == 0 and whack["bombResult"]["combo"] == 0 and whack["bombResult"]["clicks"] == 2, f"打地鼠炸弹扣分错误：{whack}")
+    check(whack["ended"]["state"] == "over" and whack["ended"]["overlay"] and whack["ended"]["cleaned"], f"打地鼠结束清理错误：{whack}")
+    print("  ✓ 打地鼠：命中/双击连击、炸弹扣分与结束清理")
+
+    # 推箱子：墙壁阻挡、撤销、推箱过关与下一关重置
+    open_path(driver, base_url, "/games/sokoban/index.html")
+    wait_js(driver, "return levelIndex === 0 && boxes.length === 1 && typeof step === 'function';")
+    sokoban = js(
+        driver,
+        """
+        const start = { x: player.x, y: player.y, moves, pushes, boxX: boxes[0].x };
+        step(0, -1);
+        const moved = { x: player.x, y: player.y, moves };
+        step(0, -1);
+        const blocked = { x: player.x, y: player.y, moves };
+        undo();
+        const restored = { x: player.x, y: player.y, moves, pushes, boxX: boxes[0].x };
+        step(1, 0);
+        return {
+          start,
+          moved,
+          blocked,
+          restored,
+          solved: {
+            solved,
+            moves,
+            pushes,
+            boxX: boxes[0].x,
+            overlay: !overlay.hidden,
+            title: overlayTitle.textContent.trim(),
+          },
+        };
+        """,
+    )
+    check(sokoban["moved"] == {"x": 3, "y": 1, "moves": 1}, f"推箱子普通移动错误：{sokoban}")
+    check(sokoban["blocked"] == {"x": 3, "y": 1, "moves": 1}, f"推箱子撞墙不应移动或计步：{sokoban}")
+    check(sokoban["restored"] == sokoban["start"], f"推箱子撤销未完全还原：{sokoban}")
+    check(sokoban["solved"]["solved"] and sokoban["solved"]["moves"] == 1 and sokoban["solved"]["pushes"] == 1 and sokoban["solved"]["boxX"] == 5 and sokoban["solved"]["overlay"], f"推箱子过关判定错误：{sokoban}")
+    driver.find_element(By.ID, "next").click()
+    wait_js(driver, "return levelIndex === 1 && moves === 0 && pushes === 0 && overlay.hidden === true;", message="推箱子下一关未重置")
+    check(js(driver, "return boxes.length === 2 && targets.size === 2;"), "推箱子第二关箱子/目标数量错误")
+    print("  ✓ 推箱子：墙壁阻挡、撤销、过关与下一关")
+
+    # 点灯：十字翻转、提示清理、按解通关与切换尺寸
+    open_path(driver, base_url, "/games/lights-out/index.html")
+    wait_js(driver, "return cells.length === 25 && remainingCount() > 0;")
+    lights = js(
+        driver,
+        """
+        const before = Array.from(lights);
+        const movesBefore = moves;
+        press(12);
+        const after = Array.from(lights);
+        const changed = [];
+        for (let i = 0; i < 25; i += 1) {
+          if (before[i] !== after[i]) changed.push(i);
+        }
+        const cross = {
+          changed,
+          movesDelta: moves - movesBefore,
+          remainingDom: Number(document.querySelector('#remaining').textContent),
+          remaining: remainingCount(),
+        };
+        hint();
+        const hintShown = document.querySelectorAll('.cell.hint').length === 1;
+        newGame();
+        const hintCleared = document.querySelectorAll('.cell.hint').length === 0 && hintTimer === null;
+        let guard = 0;
+        while (!locked && guard < 100) {
+          const index = Array.from(solution).findIndex(value => value === 1);
+          if (index < 0) break;
+          press(index);
+          guard += 1;
+        }
+        const won = {
+          locked,
+          remaining: remainingCount(),
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+          steps: moves,
+          guard,
+        };
+        return { cross, hintShown, hintCleared, won };
+        """,
+    )
+    check(lights["cross"]["changed"] == [7, 11, 12, 13, 17] and lights["cross"]["movesDelta"] == 1, f"点灯十字翻转错误：{lights}")
+    check(lights["cross"]["remainingDom"] == lights["cross"]["remaining"], "点灯剩余灯数 HUD 不同步")
+    check(lights["hintShown"] and lights["hintCleared"], f"点灯提示高亮清理失败：{lights}")
+    check(lights["won"]["locked"] and lights["won"]["remaining"] == 0 and lights["won"]["overlay"] and lights["won"]["title"] == "全部熄灭！", f"点灯按解通关失败：{lights}")
+    js(driver, "document.querySelector('.difficulty-button[data-size=\"4\"]').click();")
+    wait_js(driver, "return size === 4 && cells.length === 16 && remainingCount() > 0 && !locked;", message="点灯切换 4×4 失败")
+    print("  ✓ 点灯：十字翻转、提示清理、按解通关与尺寸切换")
+
+    # 打字雨：正确敲词、错误键不丢目标、漏词结束
+    open_path(driver, base_url, "/games/typing/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    typing = js(
+        driver,
+        """
+        state = 'playing';
+        words = [];
+        target = null;
+        score = 0;
+        combo = 0;
+        lives = 3;
+        correctKeys = 0;
+        totalKeys = 0;
+        elapsed = 1;
+        const w = { text: 'cat', x: 100, y: 100, w: 60, typed: 0, factor: 1, hue: '#fff' };
+        words.push(w);
+        handleChar('c');
+        handleChar('a');
+        handleChar('t');
+        const correct = {
+          destroyed: !words.includes(w),
+          score,
+          combo,
+          correctKeys,
+          totalKeys,
+          targetCleared: target === null,
+        };
+
+        words = [];
+        target = null;
+        score = 0;
+        combo = 0;
+        correctKeys = 0;
+        totalKeys = 0;
+        const v = { text: 'dog', x: 100, y: 100, w: 60, typed: 0, factor: 1, hue: '#fff' };
+        words.push(v);
+        handleChar('d');
+        handleChar('x');
+        const afterWrong = { typed: v.typed, combo, totalKeys, correctKeys, stillTarget: target === v };
+        handleChar('o');
+        handleChar('g');
+        const afterFixed = {
+          destroyed: !words.includes(v),
+          score,
+          combo,
+          correctKeys,
+          totalKeys,
+          targetCleared: target === null,
+        };
+
+        words = [];
+        target = null;
+        lives = 1;
+        const z = { text: 'fly', x: 100, y: GROUND, w: 60, typed: 0, factor: 1, hue: '#fff' };
+        words.push(z);
+        loseWord(z);
+        return {
+          correct,
+          afterWrong,
+          afterFixed,
+          lost: { state, lives, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() },
+        };
+        """,
+    )
+    check(typing["correct"] == {"destroyed": True, "score": 30, "combo": 1, "correctKeys": 3, "totalKeys": 3, "targetCleared": True}, f"打字雨敲词计分错误：{typing}")
+    check(typing["afterWrong"] == {"typed": 1, "combo": 0, "totalKeys": 2, "correctKeys": 1, "stillTarget": True}, f"打字雨错键处理错误：{typing}")
+    check(typing["afterFixed"] == {"destroyed": True, "score": 30, "combo": 1, "correctKeys": 3, "totalKeys": 4, "targetCleared": True}, f"打字雨错键后继续输入错误：{typing}")
+    check(typing["lost"]["state"] == "over" and typing["lost"]["lives"] == 0 and typing["lost"]["overlay"], f"打字雨漏词结束错误：{typing}")
+    print("  ✓ 打字雨：敲词计分、错键处理与漏词结束")
+
+    # 记忆灯序：完成一关进入下一关、按错结算、切换速度禁用回放
+    open_path(driver, base_url, "/games/simon/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playback' && sequence.length === 1 && round === 1;")
+    first_seq = js(driver, "const s = sequence.slice(); state = 'input'; inputIndex = 0; press(s[0]); return s;")
+    wait_js(driver, "return round === 2 && sequence.length === 2;", timeout=4, message="记忆灯序点对后未进入下一关")
+    simon = js(
+        driver,
+        """
+        const prefixOk = sequence[0] === arguments[0][0];
+        state = 'input';
+        inputIndex = 0;
+        press((sequence[0] + 1) % 4);
+        return {
+          prefixOk,
+          state,
+          overlay: !overlay.hidden,
+          title: document.querySelector('#overlay-title').textContent.trim(),
+          score: document.querySelector('#score').textContent.trim(),
+          best: JSON.parse(localStorage.getItem('playground-simon-best') || '{}'),
+        };
+        """,
+        first_seq,
+    )
+    check(simon["prefixOk"], "记忆灯序下一关序列应保留上一关前缀")
+    check(simon["state"] == "over" and simon["overlay"] and simon["title"] == "记住了 1 关" and simon["score"] == "1", f"记忆灯序按错结算错误：{simon}")
+    check(simon["best"].get("normal", 0) >= 1, f"记忆灯序最佳关卡未保存：{simon}")
+    js(driver, "document.querySelector('.difficulty-button[data-mode=\"slow\"]').click();")
+    wait_js(driver, "return state === 'ready' && replayButton.disabled === true && !overlay.hidden;", message="记忆灯序切换速度后回放按钮未禁用")
+    print("  ✓ 记忆灯序：过关推进、按错结算与速度切换")
+
+    # 弹球对战：页头重新开始、11 分领先 2 分、接球加速
+    open_path(driver, base_url, "/games/pong/index.html")
+    js(driver, "document.querySelector('#start').click();")
+    wait_js(driver, "return state === 'serving' || state === 'playing';")
+    driver.find_element(By.ID, "restart").click()
+    wait_js(driver, "return state === 'serving' && playerScore === 0 && aiScore === 0 && overlay.hidden === true;", message="弹球对战页头重新开始按钮无效")
+    pong = js(
+        driver,
+        """
+        start();
+        state = 'playing';
+        playerScore = 10;
+        aiScore = 10;
+        point('player');
+        const advantage = { p: playerScore, a: aiScore, state };
+        state = 'playing';
+        point('player');
+        const won = {
+          p: playerScore,
+          a: aiScore,
+          state,
+          title: document.querySelector('#overlay-title').textContent.trim(),
+          overlay: !overlay.hidden,
+        };
+        start();
+        state = 'playing';
+        playerScore = 11;
+        aiScore = 10;
+        point('ai');
+        const tied = { p: playerScore, a: aiScore, state };
+
+        start();
+        state = 'playing';
+        ball.speed = 300;
+        ball.x = 100;
+        ball.y = 300;
+        deflect({ x: 30, y: 300 - 43, w: 14, h: 86 }, 1);
+        const firstSpeed = ball.speed;
+        const vx = ball.vx;
+        for (let i = 0; i < 120; i += 1) deflect({ x: 30, y: 300 - 43, w: 14, h: 86 }, 1);
+        const capped = { speed: ball.speed, max: MODES[mode].max };
+        state = 'over';
+        return { advantage, won, tied, firstSpeed, vx, capped };
+        """,
+    )
+    check(pong["advantage"] == {"p": 11, "a": 10, "state": "serving"}, f"弹球 11:10 不应结束：{pong}")
+    check(pong["won"] == {"p": 12, "a": 10, "state": "over", "title": "你赢了！", "overlay": True}, f"弹球 12:10 应结束：{pong}")
+    check(pong["tied"] == {"p": 11, "a": 11, "state": "serving"}, f"弹球 11:11 不应结束：{pong}")
+    check(pong["firstSpeed"] > 300 and pong["vx"] > 0, f"弹球接球加速/方向错误：{pong}")
+    check(abs(pong["capped"]["speed"] - pong["capped"]["max"]) < 1e-6, f"弹球速度应封顶：{pong}")
+    print("  ✓ 弹球对战：重新开始、11 分领先 2 分与接球加速")
+
+    # 数字华容道：可解性、相邻移动、非相邻无效、通关结算与切换尺寸
+    open_path(driver, base_url, "/games/slide/index.html")
+    wait_js(driver, "return board.length === 16 && !isSolved();")
+    slide = js(
+        driver,
+        """
+        function solvable(b, n) {
+          const arr = b.filter(value => value !== 0);
+          let inversions = 0;
+          for (let i = 0; i < arr.length; i += 1) {
+            for (let j = i + 1; j < arr.length; j += 1) {
+              if (arr[i] > arr[j]) inversions += 1;
+            }
+          }
+          if (n % 2 === 1) return inversions % 2 === 0;
+          const blankRowFromBottom = n - Math.floor(b.indexOf(0) / n);
+          return (inversions + blankRowFromBottom) % 2 === 1;
+        }
+        const initial = { solvable: solvable(board, size), time: timeEl.textContent };
+        const col = blank % size;
+        const row = Math.floor(blank / size);
+        const neighbors = [];
+        if (col > 0) neighbors.push(blank - 1);
+        if (col < size - 1) neighbors.push(blank + 1);
+        if (row > 0) neighbors.push(blank - size);
+        if (row < size - 1) neighbors.push(blank + size);
+        const adjacent = neighbors[0];
+        const value = board[adjacent];
+        tiles[value].click();
+        const moved = { moves, blank, adjacent, targetBlank: board[adjacent] === 0, started };
+        const farIndex = [...Array(board.length).keys()].find(index =>
+          board[index] !== 0 && Math.abs((index % size) - (blank % size)) + Math.abs(Math.floor(index / size) - Math.floor(blank / size)) > 1
+        );
+        tiles[board[farIndex]].click();
+        const stillSame = moves;
+
+        clearInterval(timer);
+        board = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0, 15];
+        blank = 14;
+        moves = 7;
+        solved = false;
+        started = true;
+        startTime = Date.now() - 2000;
+        timer = setInterval(updateTimer, 250);
+        moveTile(15);
+        const won = {
+          solved,
+          moves,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+          timerCleared: timer === null,
+          best: JSON.parse(localStorage.getItem('playground-slide-best') || '{}'),
+        };
+        return { initial, moved, stillSame, won };
+        """,
+    )
+    check(slide["initial"]["solvable"], "数字华容道打乱后必须保证可解")
+    check(slide["initial"]["time"] == "0:00", "数字华容道首次移动前不应开始计时")
+    check(slide["moved"]["moves"] == 1 and slide["moved"]["blank"] == slide["moved"]["adjacent"] and slide["moved"]["targetBlank"] and slide["moved"]["started"], f"数字华容道相邻滑动错误：{slide}")
+    check(slide["stillSame"] == 1, "数字华容道非相邻方块不应移动")
+    check(slide["won"]["solved"] and slide["won"]["moves"] == 8 and slide["won"]["overlay"] and slide["won"]["title"] == "拼好了！" and slide["won"]["timerCleared"], f"数字华容道通关结算错误：{slide}")
+    check(slide["won"]["best"].get("4") == 8, f"数字华容道最佳步数未保存：{slide}")
+    js(driver, "document.querySelector('.difficulty-button[data-size=\"3\"]').click();")
+    wait_js(driver, "return size === 3 && board.length === 9 && moves === 0 && solved === false && !isSolved();", message="数字华容道切换 3×3 失败")
+    print("  ✓ 数字华容道：可解性、相邻滑动、通关与尺寸切换")
+
+    # 别踩白块：按最低行得分、按错结束、漏块结束
+    open_path(driver, base_url, "/games/tiles/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && rows.length > 0;")
+    tiles_result = js(
+        driver,
+        """
+        const current = lowestRow();
+        tapLane(current.lane);
+        const first = { score, state, hitCount: rows.filter(row => row.hit).length };
+        const next = lowestRow();
+        tapLane((next.lane + 1) % 4);
+        const wrong = { state, score, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() };
+
+        start();
+        const row = rows[0];
+        row.y = H - TILE_H + 1;
+        row.hit = false;
+        update(0);
+        const missed = { state, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() };
+        return { first, wrong, missed };
+        """,
+    )
+    check(tiles_result["first"]["score"] == 1 and tiles_result["first"]["state"] == "playing" and tiles_result["first"]["hitCount"] >= 1, f"别踩白块命中得分错误：{tiles_result}")
+    check(tiles_result["wrong"]["state"] == "over" and tiles_result["wrong"]["score"] == 1 and tiles_result["wrong"]["overlay"], f"别踩白块按错列结算错误：{tiles_result}")
+    check(tiles_result["missed"]["state"] == "over" and tiles_result["missed"]["overlay"], f"别踩白块漏块结算错误：{tiles_result}")
+    print("  ✓ 别踩白块：命中得分、按错与漏块结束")
+
+    # 连连看：真实点击消除、外圈绕行、三拐角不可连、重开清空连线
+    open_path(driver, base_url, "/games/link/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && remaining === 48;")
+    link_pair = js(driver, "const pair = findAvailablePair(); return pair ? [pair.a, pair.b] : null;")
+    check(link_pair is not None, "连连看开局没有可连的一对")
+    link_cells = driver.find_elements(By.CSS_SELECTOR, "#board .ltile")
+    link_cells[link_pair[0]].click()
+    link_cells[link_pair[1]].click()
+    wait_js(driver, f"return board[{link_pair[0]}] === 0 && board[{link_pair[1]}] === 0 && remaining === 46;", message="连连看点击两个相同图案未消除")
+    link = js(
+        driver,
+        """
+        const saved = board.slice();
+        board = new Array(rows * cols).fill(1);
+        const a = 0;
+        const b = cols - 1;
+        const outsidePath = findPath(a, b);
+        const outside = {
+          found: !!outsidePath,
+          corners: outsidePath ? outsidePath.length - 2 : 99,
+          usesOutside: outsidePath ? outsidePath.some(([x, y]) => x < 0 || x >= cols || y < 0 || y >= rows) : false,
+        };
+        const blocked = findPath(2 * cols + 2, 2 * cols + 5);
+        board = saved;
+        drawPath([[0, 0], [0, -1], [cols - 1, -1], [cols - 1, 0]]);
+        const hasLine = linesEl.children.length > 0;
+        newGame(true);
+        return { outside, blockedIsNull: blocked === null, hasLine, linesCleared: linesEl.children.length === 0 };
+        """,
+    )
+    check(link["outside"]["found"] and link["outside"]["corners"] <= 2 and link["outside"]["usesOutside"], f"连连看应允许绕棋盘外圈并最多两个拐角：{link}")
+    check(link["blockedIsNull"], "连连看被完全堵住的相同图案不应可连")
+    check(link["hasLine"] and link["linesCleared"], "连连看重开应清空旧连线")
+    print("  ✓ 连连看：真实消除、外圈绕行与重开清空连线")
+
+    # 24 点：分数求解器、表达式求值、非法输入拒绝与提示不增加连胜
+    open_path(driver, base_url, "/games/math24/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    math24 = js(
+        driver,
+        """
+        const solvable = solve24([4, 6, 2, 3]);
+        const unsolvable = solve24([1, 1, 1, 1]);
+        const fractional = evaluateExpression('8/(3-8/3)');
+        const divideZero = Number.isNaN(evaluateExpression('1/(2-2)'));
+        nums = [4, 6, 2, 3];
+        solutionExpr = '((4*6)*(3-2))';
+        exprEl.value = '';
+        locked = false;
+        hinted = false;
+        solved = 0;
+        streak = 0;
+        best = 0;
+        updateHud();
+        exprEl.value = '1+2+3+4';
+        submit();
+        const wrongNumbers = { solved, locked };
+        exprEl.value = '12+3+4';
+        submit();
+        const concatenated = { solved, locked };
+        exprEl.value = '4*6*(3-2)';
+        submit();
+        const good = { solved, locked, streak };
+        clearTimeout(nextTimer);
+
+        newPuzzle(true);
+        nums = [4, 6, 2, 3];
+        solutionExpr = '((4*6)*(3-2))';
+        exprEl.value = '';
+        locked = false;
+        hinted = false;
+        solved = 0;
+        streak = 0;
+        updateHud();
+        hint();
+        const hintedState = { hinted, streak, hasAnswer: feedbackEl.textContent.includes('参考答案') };
+        exprEl.value = '4*6*(3-2)';
+        submit();
+        clearTimeout(nextTimer);
+        return {
+          solvable: !!solvable,
+          unsolvableIsNull: unsolvable === null,
+          fractional,
+          divideZero,
+          wrongNumbers,
+          concatenated,
+          good,
+          hintedState,
+          afterHint: { solved, streak },
+        };
+        """,
+    )
+    check(math24["solvable"] and math24["unsolvableIsNull"], f"24 点求解器错误：{math24}")
+    check(abs(math24["fractional"] - 24) < 1e-6 and math24["divideZero"], f"24 点表达式求值错误：{math24}")
+    check(math24["wrongNumbers"] == {"solved": 0, "locked": False}, f"24 点应拒绝未使用给定数字的算式：{math24}")
+    check(math24["concatenated"] == {"solved": 0, "locked": False}, f"24 点应拒绝拼接数字：{math24}")
+    check(math24["good"] == {"solved": 1, "locked": True, "streak": 1}, f"24 点正确算式结算错误：{math24}")
+    check(math24["hintedState"] == {"hinted": True, "streak": 0, "hasAnswer": True}, f"24 点提示显示错误：{math24}")
+    check(math24["afterHint"] == {"solved": 1, "streak": 0}, f"24 点看提示后提交不应增加连胜：{math24}")
+    print("  ✓ 24 点：求解器、求值、输入校验与提示连胜")
+
+    # 小鸟冲冲：拍翅起飞、过管计分与撞地结束
+    open_path(driver, base_url, "/games/flappy/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'waiting' && overlay.hidden === true;")
+    flappy = js(
+        driver,
+        """
+        const before = state;
+        flap();
+        const flapState = { state, vy: bird.vy };
+        newGame(true);
+        flap();
+        pipes = [{ x: BIRD_X - PIPE_W - 1, top: 160, scored: false }];
+        step(0.01);
+        const scored = { score, state };
+        newGame(true);
+        flap();
+        bird.y = FLOOR + 10;
+        bird.vy = 120;
+        step(0.01);
+        const ground = { state, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() };
+        return { before, flapState, scored, ground };
+        """,
+    )
+    check(flappy["before"] == "waiting" and flappy["flapState"]["state"] == "playing" and flappy["flapState"]["vy"] < 0, f"小鸟冲冲拍翅错误：{flappy}")
+    check(flappy["scored"] == {"score": 1, "state": "playing"}, f"小鸟冲冲过管计分错误：{flappy}")
+    check(flappy["ground"]["state"] == "over" and flappy["ground"]["overlay"] and flappy["ground"]["title"] == "游戏结束", f"小鸟冲冲撞地结束错误：{flappy}")
+    print("  ✓ 小鸟冲冲：拍翅起飞、过管计分与撞地结束")
+
+    # 见缝插针：插针得分、撞针结束、每 6 根反向加速
+    open_path(driver, base_url, "/games/needles/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    needles = js(
+        driver,
+        """
+        newGame(true);
+        needles = [];
+        score = 0;
+        state = 'playing';
+        flying = { tipY: CY + R + 1 };
+        step(0.01);
+        const success = { score, needles: needles.length, state };
+
+        newGame(true);
+        needles = [{ offset: BOTTOM_ANGLE - rotation, pop: 0 }];
+        score = 5;
+        state = 'playing';
+        flying = { tipY: CY + R + 0.1 };
+        step(0.001);
+        const clash = { score, state, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() };
+
+        newGame(true);
+        score = 0;
+        const base = DIFFICULTIES[difficulty].baseSpeed;
+        for (let i = 0; i < 6; i += 1) {
+          needles = [];
+          state = 'playing';
+          flying = { tipY: CY + R + 0.1 };
+          step(0.001);
+        }
+        const six = { score, direction, speed, base, sticks: sticksSinceChange };
+        return { success, clash, six };
+        """,
+    )
+    check(needles["success"] == {"score": 1, "needles": 1, "state": "playing"}, f"见缝插针成功插针错误：{needles}")
+    check(needles["clash"] == {"score": 5, "state": "over", "overlay": True, "title": "撞针了！"}, f"见缝插针撞针判定错误：{needles}")
+    check(needles["six"]["score"] == 6 and needles["six"]["direction"] == -1 and needles["six"]["speed"] > needles["six"]["base"] and needles["six"]["sticks"] == 0, f"见缝插针每 6 根反向加速错误：{needles}")
+    print("  ✓ 见缝插针：插针得分、撞针结束与反向加速")
+
+    # 泡泡龙：三连消除、悬空掉落、三连清盘与警戒线
+    open_path(driver, base_url, "/games/bubble/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && remaining > 0;")
+    bubble = js(
+        driver,
+        """
+        newGame(true);
+        grid = Array.from({ length: SNAP_ROWS }, () => new Array(COLS).fill(null));
+        grid[0][0] = 0;
+        grid[0][1] = 0;
+        grid[0][2] = 0;
+        grid[1][0] = 1;
+        const cluster = findCluster(0, 0, 0);
+        score = 0;
+        popCells(cluster);
+        const dropped = removeFloating();
+        const floating = {
+          cluster: cluster.length,
+          dropped,
+          score,
+          cleared: grid[0][0] === null && grid[1][0] === null,
+        };
+
+        newGame(true);
+        grid = Array.from({ length: SNAP_ROWS }, () => new Array(COLS).fill(null));
+        grid[0][4] = 0;
+        grid[0][5] = 0;
+        remaining = 2;
+        const center = cellCenter(0, 6);
+        flying = { x: center.x, y: center.y + 12, vx: 0, vy: 0, color: 0 };
+        state = 'playing';
+        snapFlying();
+        const snap = {
+          state,
+          score,
+          remaining,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+          cells: countRemaining(),
+          colors: presentColors().length,
+        };
+
+        grid = Array.from({ length: SNAP_ROWS }, () => new Array(COLS).fill(null));
+        grid[15][0] = 0;
+        const low = anyTooLow();
+        return { floating, snap, low };
+        """,
+    )
+    check(bubble["floating"] == {"cluster": 3, "dropped": 1, "score": 50, "cleared": True}, f"泡泡龙三连/掉落计分错误：{bubble}")
+    check(bubble["snap"] == {"state": "over", "score": 30, "remaining": 0, "overlay": True, "title": "全部消除！", "cells": 0, "colors": 0}, f"泡泡龙三连清盘结算错误：{bubble}")
+    check(bubble["low"] is True, "泡泡龙越过警戒线检测失败")
+    print("  ✓ 泡泡龙：三连消除、悬空掉落与警戒线")
+
+    # 纸牌接龙：自动收牌撤销不丢牌、收牌区可移回牌列、堆叠规则
+    open_path(driver, base_url, "/games/solitaire/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && stock.length + waste.length === 24;")
+    solitaire = js(
+        driver,
+        """
+        newGame(true);
+        foundations = { S: [], H: [], D: [], C: [] };
+        waste = [{ id: 'S1', suit: 'S', rank: 1, faceUp: true }];
+        tableau = [[], [], [], [], [], [], []];
+        stock = [];
+        moves = 0;
+        history = [];
+        autoCollect();
+        const autoDone = { foundation: foundations.S.length, waste: waste.length, moves };
+        undo();
+        const undone = {
+          foundation: foundations.S.length,
+          waste: waste.length,
+          moves,
+          cardId: waste[0] && waste[0].id,
+        };
+
+        newGame(true);
+        foundations = { S: [{ id: 'SK', suit: 'S', rank: 13, faceUp: true }], H: [], D: [], C: [] };
+        tableau = [[], [], [], [], [], [], []];
+        waste = [];
+        stock = [];
+        history = [];
+        moves = 0;
+        onFoundationClick('S');
+        const selected = selection && selection.type === 'foundation' && selectedCards()[0].id === 'SK';
+        moveSelectionToTableau(0);
+        const movedBack = {
+          tableau: tableau[0].length,
+          foundation: foundations.S.length,
+          cardId: tableau[0][0] && tableau[0][0].id,
+        };
+        undo();
+        const afterUndo = { tableau: tableau[0].length, foundation: foundations.S.length };
+
+        const red7 = { suit: 'H', rank: 7 };
+        const black8 = { suit: 'S', rank: 8 };
+        const red8 = { suit: 'D', rank: 8 };
+        return {
+          autoDone,
+          undone,
+          selected,
+          movedBack,
+          afterUndo,
+          stack: { redOnBlack: canStack(red7, black8), redOnRed: canStack(red7, red8) },
+        };
+        """,
+    )
+    check(solitaire["autoDone"] == {"foundation": 1, "waste": 0, "moves": 1}, f"纸牌接龙自动收牌错误：{solitaire}")
+    check(solitaire["undone"] == {"foundation": 0, "waste": 1, "moves": 0, "cardId": "S1"}, f"纸牌接龙自动收牌撤销丢牌：{solitaire}")
+    check(solitaire["selected"] and solitaire["movedBack"] == {"tableau": 1, "foundation": 0, "cardId": "SK"}, f"纸牌接龙收牌区移回牌列失败：{solitaire}")
+    check(solitaire["afterUndo"] == {"tableau": 0, "foundation": 1}, f"纸牌接龙收牌区移回撤销失败：{solitaire}")
+    check(solitaire["stack"] == {"redOnBlack": True, "redOnRed": False}, f"纸牌接龙堆叠规则错误：{solitaire}")
+    print("  ✓ 纸牌接龙：自动收牌撤销、收牌区移回与堆叠规则")
+
+    # 西洋跳棋：王连跳与升王标记回归
+    open_path(driver, base_url, "/games/checkers/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    checkers = js(
+        driver,
+        """
+        const b = new Int8Array(64);
+        b[2 * 8 + 2] = WHITE + 2; // 白王
+        b[3 * 8 + 3] = BLACK;
+        b[5 * 8 + 5] = BLACK;
+        const firstMoves = getStepMoves(b, WHITE, null);
+        const first = firstMoves.find(move => move.from === 18 && move.to === 36);
+        const step1 = first ? applyStep(b, first, WHITE) : null;
+        const secondMoves = step1 ? getStepMoves(step1.board, WHITE, step1.chain) : [];
+        const second = secondMoves.find(move => move.from === 36 && move.to === 54 && move.mid === 45);
+        const step2 = second ? applyStep(step1.board, second, WHITE) : null;
+
+        const kb = new Int8Array(64);
+        kb[2 * 8 + 2] = WHITE + 2;
+        const kingMove = getStepMoves(kb, WHITE, null)[0];
+        const kingResult = applyStep(kb, kingMove, WHITE);
+
+        const pb = new Int8Array(64);
+        pb[1 * 8 + 1] = BLACK;
+        const promoMove = getStepMoves(pb, BLACK, null).find(move => move.to === 0);
+        const promoResult = applyStep(pb, promoMove, BLACK);
+        return {
+          first: !!first,
+          chain: step1 && step1.chain,
+          nextAfterFirst: step1 && step1.nextPlayer,
+          second: !!second,
+          nextAfterSecond: step2 && step2.nextPlayer,
+          kingPromoted: kingResult.promoted,
+          crown: { promoted: promoResult.promoted, piece: promoResult.board[0], nextPlayer: promoResult.nextPlayer },
+        };
+        """,
+    )
+    check(checkers["first"] and checkers["chain"] == 36 and checkers["nextAfterFirst"] == 2, f"西洋跳棋王跳吃后必须继续连跳：{checkers}")
+    check(checkers["second"] and checkers["nextAfterSecond"] == 1, f"西洋跳棋王第二次连跳后应换手：{checkers}")
+    check(checkers["kingPromoted"] is False, f"西洋跳棋王普通走子不应标记升王：{checkers}")
+    check(checkers["crown"] == {"promoted": True, "piece": 3, "nextPlayer": 2}, f"西洋跳棋兵到底线应升王并换手：{checkers}")
+    print("  ✓ 西洋跳棋：王连跳、升王标记与换手回归")
+
+    # 黑白棋：官方初始布局与黑方合法点回归
+    open_path(driver, base_url, "/games/reversi/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing';")
+    reversi = js(
+        driver,
+        """
+        const legal = legalMoves(board, BLACK).slice().sort((a, b) => a - b);
+        const expected = [2 + 3 * 8, 3 + 2 * 8, 4 + 5 * 8, 5 + 4 * 8].sort((a, b) => a - b);
+        return {
+          layout: [board[27], board[28], board[35], board[36]],
+          legal,
+          expected,
+        };
+        """,
+    )
+    check(reversi["layout"] == [2, 1, 1, 2], f"黑白棋官方初始布局错误（应 d4/e5 白、e4/d5 黑）：{reversi}")
+    check(reversi["legal"] == reversi["expected"], f"黑白棋黑方开局合法点错误：{reversi}")
+    print("  ✓ 黑白棋：官方初始布局与合法点回归")
+
+    # 扫雷：胜利后自动插旗与剩余雷数同步
+    open_path(driver, base_url, "/games/minesweeper/index.html")
+    wait_js(driver, "return cells.length === 81;")
+    minesweeper = js(
+        driver,
+        """
+        createBoard();
+        cells[0].mine = true;
+        cells[1].mine = true;
+        mineTotal = 2;
+        flags = 0;
+        updateMineCount();
+        win();
+        return {
+          mines: document.querySelector('#mines').textContent.trim(),
+          flags,
+          flagged: cells[0].flagged && cells[1].flagged,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+        };
+        """,
+    )
+    check(minesweeper["mines"] == "0" and minesweeper["flags"] == 2 and minesweeper["flagged"] and minesweeper["overlay"], f"扫雷胜利后剩余雷数未同步：{minesweeper}")
+    print("  ✓ 扫雷：胜利自动插旗与雷数同步")
+
+    # 数独：默认难度给定数符合目标且唯一解
+    open_path(driver, base_url, "/games/sudoku/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && puzzle.some(v => v !== 0);", timeout=10)
+    sudoku = js(
+        driver,
+        """
+        let givens = 0;
+        for (let i = 0; i < 81; i += 1) if (puzzle[i] !== 0) givens += 1;
+        return { givens, target: LEVELS[level].givens, unique: countSolutions(puzzle, 2) === 1 };
+        """,
+    )
+    check(sudoku["unique"], "数独题目应保证唯一解")
+    check(sudoku["givens"] == sudoku["target"], f"数独给定数未达到难度目标：{sudoku}")
+    print("  ✓ 数独：给定数目标与唯一解回归")
+
+    # 二十一点：3:2 精确赔率、牌堆耗尽不重复、软 17 停牌
+    open_path(driver, base_url, "/games/blackjack/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'betting';")
+    blackjack = js(
+        driver,
+        """
+        const card = (rank, suit = 'S') => ({ rank, suit });
+        state = 'dealer';
+        chips = 75;
+        bet = 25;
+        wins = 0;
+        losses = 0;
+        pushes = 0;
+        playerCards = [card(1, 'S'), card(13, 'H')];
+        dealerCards = [card(10, 'C'), card(9, 'D')];
+        holeRevealed = true;
+        settle();
+        const natural = { chips, wins, display: chipsEl.textContent.trim() };
+
+        state = 'dealer';
+        chips = 90;
+        bet = 10;
+        pushes = 0;
+        playerCards = [card(10, 'S'), card(10, 'H')];
+        dealerCards = [card(10, 'C'), card(11, 'D')];
+        holeRevealed = true;
+        settle();
+        const push = { chips, pushes };
+
+        playerCards = [card(1, 'S')];
+        dealerCards = [card(2, 'H')];
+        deck = [];
+        const a = drawCard();
+        const b = drawCard();
+        const all = [...playerCards, ...dealerCards, a, b].map(card => `${card.suit}${card.rank}`);
+        const unique = new Set(all).size === 4;
+
+        const soft17 = handValue([card(1, 'S'), card(6, 'H')]);
+        return { natural, push, unique, soft17 };
+        """,
+    )
+    check(blackjack["natural"] == {"chips": 137.5, "wins": 1, "display": "137.5"}, f"二十一点黑杰克应按 3:2 精确赔 37.5：{blackjack}")
+    check(blackjack["push"] == {"chips": 100, "pushes": 1}, f"二十一点平局退注错误：{blackjack}")
+    check(blackjack["unique"] and blackjack["soft17"] == 17, f"二十一点牌堆去重/软 17 错误：{blackjack}")
+    print("  ✓ 二十一点：3:2 精确赔率、牌堆去重与软 17")
+
+    # 太空侵略者：多敌弹命中玩家不崩溃、波次提示独立计时
+    open_path(driver, base_url, "/games/invaders/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && lives === 3;")
+    invaders = js(
+        driver,
+        """
+        newGame(true);
+        state = 'playing';
+        lives = 3;
+        player.x = 244;
+        enemyBullets = [
+          { x: 244, y: 80, w: 4, h: 12, vy: 0 },
+          { x: 244, y: PLAYER_Y - 10, w: 4, h: 12, vy: 100 },
+        ];
+        step(0.01);
+        const multi = { lives, state, bullets: enemyBullets.length, overlay: !overlay.hidden };
+        newGame(true);
+        elapsed = 12;
+        nextWave();
+        const waveState = { wave, bannerVisible: elapsed - waveStart < 1.8, waveStart };
+        return { multi, wave: waveState };
+        """,
+    )
+    check(invaders["multi"] == {"lives": 2, "state": "playing", "bullets": 0, "overlay": False}, f"太空侵略者多敌弹命中崩溃/结算错误：{invaders}")
+    check(invaders["wave"] == {"wave": 2, "bannerVisible": True, "waveStart": 12}, f"太空侵略者波次提示计时错误：{invaders}")
+    print("  ✓ 太空侵略者：多敌弹命中与波次提示回归")
+
+    # 点格棋：双人模式双方都能落子计分与终局
+    open_path(driver, base_url, "/games/dots/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && mode === 'ai';")
+    driver.find_element(By.CSS_SELECTOR, '#mode-picker button[data-mode="pvp"]').click()
+    wait_js(driver, "return state === 'playing' && mode === 'pvp' && turn === 1;")
+    driver.find_element(By.CSS_SELECTOR, 'button.edge.h[data-r="0"][data-c="0"]').click()
+    wait_js(driver, "return hEdges[0] === 1 && turn === 2 && moves === 1;", message="点格棋玩家一落子失败")
+    enabled_after_p1 = js(driver, "return [...document.querySelectorAll('.edge')].filter(el => !el.disabled).length;")
+    check(enabled_after_p1 > 0, "点格棋双人模式轮到玩家二时所有边都被禁用")
+    driver.find_element(By.CSS_SELECTOR, 'button.edge.h[data-r="0"][data-c="1"]').click()
+    wait_js(driver, "return hEdges[1] === 2 && turn === 1 && moves === 2;", message="点格棋双人模式玩家二无法落子")
+    dots_pvp = js(
+        driver,
+        """
+        mode = 'pvp';
+        newGame(true);
+        placeEdge('h', 0, 0, 1);
+        placeEdge('v', 0, 0, 1);
+        placeEdge('v', 0, 1, 1);
+        playEdge('h', 1, 0);
+        // 玩家一占格后继续落子；画一条非成格边换手给玩家二
+        playEdge('h', 0, 2);
+        const turnAfterMiss = turn;
+        // 给玩家二摆好方格 (0,3) 的另外三边，第四边由玩家二画线完成
+        placeEdge('h', 0, 3, 2);
+        placeEdge('h', 1, 3, 2);
+        placeEdge('v', 0, 3, 2);
+        playEdge('v', 0, 4);
+        const p2Claim = { turn, p2Score, p1Score, moves };
+        return { turnAfterMiss, p2Claim };
+        """,
+    )
+    check(dots_pvp["turnAfterMiss"] == 2, f"点格棋双人模式未换手：{dots_pvp}")
+    check(dots_pvp["p2Claim"]["turn"] == 2 and dots_pvp["p2Claim"]["p2Score"] == 1, f"点格棋双人模式玩家二围格计分/继续落子错误：{dots_pvp}")
+    print("  ✓ 点格棋：双人模式双端落子、计分与额外回合")
+
+    assert_no_browser_errors(driver, "扩展规则测试")
+
+
+
+def test_new_games_rules(driver, base_url):
+    """新增四款游戏（猜词、青蛙过河、播棋、海战棋）的浏览器规则测试。"""
+
+    # 猜词：重复字母计分、非法词拒绝、屏幕键盘输入与猜中/失败结算
+    open_path(driver, base_url, "/games/wordle/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && guesses.length === 0;")
+    wordle = js(
+        driver,
+        """
+        return {
+          allCorrect: evaluateGuess('crane', 'crane'),
+          duplicate: evaluateGuess('paper', 'apple'),
+          duplicateAbsent: evaluateGuess('epppp', 'apple'),
+          dictOk: WORDS.length > 100 && new Set(WORDS).size === WORDS.length && WORDS.every(w => w.length === 5 && /^[a-z]+$/.test(w)),
+        };
+        """,
+    )
+    check(wordle["allCorrect"] == ["correct", "correct", "correct", "correct", "correct"], f"猜词全对反馈错误：{wordle}")
+    check(wordle["duplicate"] == ["present", "present", "correct", "present", "absent"], f"猜词重复字母反馈错误：{wordle}")
+    check(wordle["duplicateAbsent"] == ["present", "correct", "correct", "absent", "absent"], f"猜词重复字母数量限制错误：{wordle}")
+    check(wordle["dictOk"], f"猜词内置词库格式异常：{wordle}")
+
+    js(driver, "secret = 'crane'; guesses = []; current = ''; state = 'playing'; overlay.hidden = true; render();")
+    for letter in ("z", "z", "z", "z", "z"):
+        driver.find_element(By.CSS_SELECTOR, f'.key[data-key="{letter}"]').click()
+    driver.find_element(By.CSS_SELECTOR, '.key[data-key="enter"]').click()
+    wait_js(driver, "return guesses.length === 0 && feedbackEl.textContent.includes('不在内置词库');", message="猜词未拒绝词库外单词")
+    for _ in range(5):
+        driver.find_element(By.CSS_SELECTOR, '.key[data-key="backspace"]').click()
+    wait_js(driver, "return current.length === 0;")
+    for letter in ("c", "r", "a", "n", "e"):
+        driver.find_element(By.CSS_SELECTOR, f'.key[data-key="{letter}"]').click()
+    driver.find_element(By.CSS_SELECTOR, '.key[data-key="enter"]').click()
+    wait_js(driver, "return state === 'over' && guesses.length === 1 && overlay.hidden === false;", message="猜词猜中后未结算")
+    wordle_win = js(
+        driver,
+        """
+        return {
+          title: overlayTitle.textContent.trim(),
+          best: localStorage.getItem('playground-wordle-best'),
+          correctCells: document.querySelectorAll('.wcell.correct').length,
+        };
+        """,
+    )
+    check(wordle_win == {"title": "一发猜中！", "best": "1", "correctCells": 5}, f"猜词猜中结算/最佳成绩错误：{wordle_win}")
+    wordle_lose = js(
+        driver,
+        """
+        newGame(true);
+        secret = 'crane';
+        for (const word of ['about', 'above', 'actor', 'adult', 'after']) {
+          current = word;
+          submit();
+        }
+        current = 'again';
+        submit();
+        return {
+          state,
+          title: overlayTitle.textContent.trim(),
+          guesses: guesses.length,
+          reveals: overlayCopy.textContent.includes('CRANE'),
+          overlay: !overlay.hidden,
+        };
+        """,
+    )
+    check(wordle_lose == {"state": "over", "title": "机会用完了", "guesses": 6, "reveals": True, "overlay": True}, f"猜词六次失败结算错误：{wordle_lose}")
+    print("  ✓ 猜词：重复字母反馈、词库校验、屏幕键盘与胜负结算")
+
+    # 青蛙过河：车流/落水/浮木漂移、回家得分、五家过关与游戏结束
+    open_path(driver, base_url, "/games/frogger/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && frog.row === 12;")
+    frogger = js(
+        driver,
+        """
+        newGame(true);
+        cars = [];
+        logs = [];
+        const start = { row: frog.row, x: frog.x, score };
+        moveFrog('up');
+        const road = { row: frog.row, score, state };
+
+        frog = { x: 120, row: 8 };
+        cars = [{ row: 8, x: 100, w: 80, speed: 0 }];
+        lives = 3;
+        state = 'playing';
+        step(0.01);
+        const carHit = { lives, row: frog.row, state };
+
+        cars = [];
+        logs = [];
+        frog = { x: 120, row: 4 };
+        lives = 2;
+        state = 'playing';
+        step(0.01);
+        const riverDeath = { lives, row: frog.row, state };
+
+        logs = [{ row: 4, x: 80, w: 120, speed: 40 }];
+        cars = [];
+        frog = { x: 100, row: 4 };
+        lives = 1;
+        state = 'playing';
+        step(0.1);
+        const carried = { x: frog.x, lives, state };
+
+        logs = [];
+        cars = [];
+        lives = 1;
+        homes = [false, false, false, false, false];
+        level = 1;
+        score = 0;
+        frog = { x: 1 * CELL + CELL / 2, row: 1 };
+        state = 'playing';
+        moveFrog('up');
+        const home = { filled: homes[0], score, row: frog.row, state };
+
+        homes = [true, true, true, true, false];
+        score = 0;
+        frog = { x: 9 * CELL + CELL / 2, row: 1 };
+        state = 'playing';
+        moveFrog('up');
+        const nextLevel = { level, filled: homes.filter(Boolean).length, row: frog.row };
+
+        lives = 1;
+        state = 'playing';
+        frog = { x: 2 * CELL + CELL / 2, row: 1 };
+        moveFrog('up');
+        const badHome = { lives, state, overlay: !overlay.hidden, title: overlayTitle.textContent.trim() };
+        return { start, road, carHit, riverDeath, carried, home, nextLevel, badHome };
+        """,
+    )
+    check(frogger["start"] == {"row": 12, "x": 220, "score": 0}, f"青蛙过河初始位置错误：{frogger}")
+    check(frogger["road"] == {"row": 11, "score": 10, "state": "playing"}, f"青蛙过河向上移动得分错误：{frogger}")
+    check(frogger["carHit"] == {"lives": 2, "row": 12, "state": "playing"}, f"青蛙过河撞车处理错误：{frogger}")
+    check(frogger["riverDeath"] == {"lives": 1, "row": 12, "state": "playing"}, f"青蛙过河落水处理错误：{frogger}")
+    check(frogger["carried"]["x"] > 100 and frogger["carried"]["lives"] == 1 and frogger["carried"]["state"] == "playing", f"青蛙过河浮木漂移错误：{frogger}")
+    check(frogger["home"] == {"filled": True, "score": 60, "row": 12, "state": "playing"}, f"青蛙过河回家得分/重置错误：{frogger}")
+    check(frogger["nextLevel"] == {"level": 2, "filled": 0, "row": 12}, f"青蛙过河五家过关错误：{frogger}")
+    check(frogger["badHome"]["lives"] == 0 and frogger["badHome"]["state"] == "over" and frogger["badHome"]["overlay"], f"青蛙过河撞灌木结束错误：{frogger}")
+    print("  ✓ 青蛙过河：车流、落水、浮木、回家与过关")
+
+    # 播棋：播种与跳过对手仓库、空坑吃子、额外回合、终局收子与 AI
+    open_path(driver, base_url, "/games/mancala/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && pits[0] === 4 && pits[13] === 0;")
+    driver.find_element(By.CSS_SELECTOR, '#mode-picker button[data-mode="pvp"]').click()
+    wait_js(driver, "return state === 'playing' && mode === 'pvp' && turn === 1;")
+    driver.find_element(By.CSS_SELECTOR, '.pit[data-index="0"]').click()
+    wait_js(driver, "return pits[0] === 0 && moves === 1 && turn === 2;", message="播棋玩家一落子/换手失败")
+    enabled_top = js(driver, "return [...document.querySelectorAll('.pit')].filter(el => !el.disabled && Number(el.dataset.index) >= 7).length;")
+    check(enabled_top > 0, "播棋双人模式玩家二无坑可点")
+    driver.find_element(By.CSS_SELECTOR, '.pit[data-index="12"]').click()
+    wait_js(driver, "return moves === 2 && turn === 1 && pits[13] === 1;", message="播棋双人模式玩家二落子失败")
+    mancala = js(
+        driver,
+        """
+        mode = 'pvp';
+        newGame(true);
+        const initial = pits.slice();
+        const basicMove = simulateMove(pits, 1, 0);
+        const basic = {
+          sourceUnchanged: JSON.stringify(pits) === JSON.stringify(initial),
+          pit0: basicMove.pits[0],
+          pit1: basicMove.pits[1],
+          pit4: basicMove.pits[4],
+          last: basicMove.last,
+          extra: basicMove.extra,
+          captured: basicMove.captured,
+        };
+
+        const extraPits = new Array(14).fill(0);
+        extraPits[5] = 1;
+        const extraMove = simulateMove(extraPits, 1, 5);
+
+        const skipPits = new Array(14).fill(0);
+        skipPits[5] = 9;
+        const skipMove = simulateMove(skipPits, 1, 5);
+
+        const capturePits = new Array(14).fill(0);
+        capturePits[2] = 1;
+        capturePits[9] = 5;
+        const captureMove = simulateMove(capturePits, 1, 2);
+
+        newGame(true);
+        pits = new Array(14).fill(1);
+        pits[6] = 0;
+        pits[13] = 0;
+        pits[7] = 1;
+        for (let i = 9; i <= 12; i += 1) pits[i] = 1;
+        pits = new Array(14).fill(0);
+        pits[0] = 1;
+        pits[5] = 1;
+        pits[7] = 1;
+        turn = 1;
+        moves = 0;
+        state = 'playing';
+        const extraResult = applyMove(1, 5);
+        const afterExtra = { turn, moves, store: pits[6], extra: extraResult.extra, ended: extraResult.ended };
+
+        pits = new Array(14).fill(0);
+        pits[0] = 1;
+        pits[1] = 1;
+        pits[7] = 1;
+        turn = 1;
+        moves = 0;
+        state = 'playing';
+        const normalResult = applyMove(1, 0);
+        const afterNormal = { turn, moves, extra: normalResult.extra, pit1: pits[1] };
+
+        pits = new Array(14).fill(0);
+        pits[5] = 1;
+        pits[7] = 3;
+        pits[8] = 2;
+        turn = 1;
+        moves = 0;
+        state = 'playing';
+        const endResult = applyMove(1, 5);
+        const ended = {
+          state,
+          p1: pits[6],
+          p2: pits[13],
+          ended: endResult.ended,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+        };
+
+        mode = 'ai';
+        newGame(true);
+        pits = new Array(14).fill(0);
+        pits[12] = 1;
+        const aiChoice = chooseAIMove();
+        return {
+          basic,
+          extra: { last: extraMove.last, store: extraMove.pits[6], extra: extraMove.extra },
+          skip: { last: skipMove.last, captured: skipMove.captured, store: skipMove.pits[6], oppStore: skipMove.pits[13], pit1: skipMove.pits[1], pit11: skipMove.pits[11] },
+          capture: { last: captureMove.last, captured: captureMove.captured, store: captureMove.pits[6], pit3: captureMove.pits[3], pit9: captureMove.pits[9] },
+          afterExtra,
+          afterNormal,
+          ended,
+          aiChoice,
+        };
+        """,
+    )
+    check(mancala["basic"] == {"sourceUnchanged": True, "pit0": 0, "pit1": 5, "pit4": 5, "last": 4, "extra": False, "captured": 0}, f"播棋基础播种错误：{mancala}")
+    check(mancala["extra"] == {"last": 6, "store": 1, "extra": True}, f"播棋落进自己仓库额外回合错误：{mancala}")
+    check(mancala["skip"] == {"last": 1, "captured": 2, "store": 3, "oppStore": 0, "pit1": 0, "pit11": 0}, f"播棋跳过对手仓库/空坑吃子错误：{mancala}")
+    check(mancala["capture"] == {"last": 3, "captured": 6, "store": 6, "pit3": 0, "pit9": 0}, f"播棋空坑吃子错误：{mancala}")
+    check(mancala["afterExtra"] == {"turn": 1, "moves": 1, "store": 1, "extra": True, "ended": False}, f"播棋额外回合状态错误：{mancala}")
+    check(mancala["afterNormal"] == {"turn": 2, "moves": 1, "extra": False, "pit1": 2}, f"播棋普通换手错误：{mancala}")
+    check(mancala["ended"] == {"state": "over", "p1": 1, "p2": 5, "ended": True, "overlay": True, "title": "玩家二获胜！"}, f"播棋终局收子/胜负错误：{mancala}")
+    check(mancala["aiChoice"] == 12, f"播棋 AI 应选择能落进仓库的坑：{mancala}")
+    print("  ✓ 播棋：播种规则、空坑吃子、额外回合、终局与 AI")
+
+    # 海战棋：舰队部署合法性、真实点击开火、命中/击沉/胜利与 AI 追击
+    open_path(driver, base_url, "/games/battleship/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && enemyShips.length === 5 && playerShips.length === 5;")
+    fleet = js(
+        driver,
+        """
+        function validFleet(ships) {
+          if (ships.length !== 5) return false;
+          const sizes = ships.map(ship => ship.size).sort((a, b) => b - a);
+          if (JSON.stringify(sizes) !== JSON.stringify(FLEET)) return false;
+          const all = [];
+          for (const ship of ships) {
+            if (ship.cells.length !== ship.size) return false;
+            const rows = ship.cells.map(cell => Math.floor(cell / SIZE));
+            const cols = ship.cells.map(cell => cell % SIZE);
+            const sameRow = rows.every(r => r === rows[0]);
+            const sameCol = cols.every(c => c === cols[0]);
+            if (!sameRow && !sameCol) return false;
+            if (sameRow) {
+              const sorted = ship.cells.slice().sort((a, b) => a - b);
+              for (let i = 1; i < sorted.length; i += 1) if (sorted[i] !== sorted[i - 1] + 1) return false;
+            } else {
+              const sortedRows = rows.slice().sort((a, b) => a - b);
+              for (let i = 1; i < sortedRows.length; i += 1) if (sortedRows[i] !== sortedRows[i - 1] + 1) return false;
+            }
+            for (const cell of ship.cells) {
+              if (!Number.isInteger(cell) || cell < 0 || cell >= SIZE * SIZE) return false;
+              all.push(cell);
+            }
+          }
+          return all.length === 17 && new Set(all).size === 17;
+        }
+        const randomOk = Array.from({ length: 15 }, () => validFleet(randomFleet())).every(Boolean);
+        return {
+          initial: validFleet(playerShips) && validFleet(enemyShips),
+          randomOk,
+          occupied: new Set(playerShips.flatMap(ship => ship.cells)).size,
+        };
+        """,
+    )
+    check(fleet == {"initial": True, "randomOk": True, "occupied": 17}, f"海战棋舰队部署校验失败：{fleet}")
+
+    target_index = js(driver, "return enemyShips[0].cells[0];")
+    driver.find_element(By.CSS_SELECTOR, f'#enemy-board .bcell[data-index="{target_index}"]').click()
+    wait_js(driver, f"return totalPlayerShots === 1 && (enemyShots[{target_index}] === 2 || enemyShots[{target_index}] === 3);", message="海战棋点击敌方格开火失败")
+    battleship = js(
+        driver,
+        """
+        clearAI();
+        state = 'playing';
+        turn = 1;
+        enemyShips = [{ size: 3, cells: [0, 1, 2], hits: 0, sunk: false }];
+        enemyShots = new Uint8Array(100);
+        totalPlayerShots = 0;
+        playerHits = 0;
+        const miss = shootEnemy(50);
+        clearTimeout(aiTimer);
+        turn = 1;
+        state = 'playing';
+        const repeat = shootEnemy(50);
+        const hit1 = shootEnemy(0);
+        clearTimeout(aiTimer);
+        turn = 1;
+        state = 'playing';
+        const hit2 = shootEnemy(1);
+        clearTimeout(aiTimer);
+        turn = 1;
+        state = 'playing';
+        const sunk = shootEnemy(2);
+        const win = {
+          state,
+          overlay: !overlay.hidden,
+          title: overlayTitle.textContent.trim(),
+          sunkCell: enemyShots[2],
+          left: document.querySelector('#enemy-left').textContent.trim(),
+        };
+
+        newGame(true);
+        clearAI();
+        playerShips = [{ size: 2, cells: [0, 10], hits: 0, sunk: false }];
+        playerShots = new Uint8Array(100);
+        aiQueue = [0];
+        aiHuntIndex = 0;
+        state = 'playing';
+        turn = 2;
+        const aiHit = aiShoot();
+        const targeted = {
+          result: aiHit.result,
+          hit: playerShots[0],
+          queued: aiQueue.includes(1) || aiQueue.includes(10),
+        };
+        playerShots = new Uint8Array(100);
+        playerShots[0] = 2;
+        playerShips[0].hits = 1;
+        aiQueue = [10];
+        state = 'playing';
+        turn = 2;
+        const aiSink = aiShoot();
+        const aiWin = {
+          result: aiSink.result,
+          win: aiSink.win,
+          state,
+          title: overlayTitle.textContent.trim(),
+          playerShots: [playerShots[0], playerShots[10]],
+        };
+        return {
+          results: [miss.result, repeat.ok, hit1.result, hit2.result, sunk.result, sunk.win],
+          win,
+          targeted,
+          aiWin,
+        };
+        """,
+    )
+    check(battleship["results"] == ["miss", False, "hit", "hit", "sunk", True], f"海战棋命中/击沉流程错误：{battleship}")
+    check(battleship["win"] == {"state": "over", "overlay": True, "title": "你赢了！", "sunkCell": 3, "left": "0"}, f"海战棋击沉全部敌舰结算错误：{battleship}")
+    check(battleship["targeted"] == {"result": "hit", "hit": 2, "queued": True}, f"海战棋 AI 命中后未追击相邻格：{battleship}")
+    check(battleship["aiWin"] == {"result": "sunk", "win": True, "state": "over", "title": "电脑获胜", "playerShots": [3, 3]}, f"海战棋 AI 击沉全部舰队结算错误：{battleship}")
+    print("  ✓ 海战棋：舰队部署、点击开火、击沉胜负与 AI 追击")
+
+    assert_no_browser_errors(driver, "新游戏规则测试")
 
 
 def main():
@@ -657,6 +2436,8 @@ def main():
         test_homepage(driver, base_url)
         test_all_game_pages(driver, base_url)
         test_game_rules(driver, base_url)
+        test_extended_rules(driver, base_url)
+        test_new_games_rules(driver, base_url)
         assert_no_browser_errors(driver, "全部测试结束时")
         print(f"全部测试通过：{browser}")
         return 0

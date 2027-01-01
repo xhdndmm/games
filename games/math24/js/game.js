@@ -24,6 +24,7 @@ let solved = 0;
 let streak = 0;
 let best = Number(localStorage.getItem(BEST_KEY)) || 0;
 let locked = false;
+let hinted = false;
 let soundOn = true;
 let nextTimer = null;
 
@@ -239,6 +240,7 @@ function newPuzzle(resetStreak = false) {
   solutionExpr = puzzle.expr;
   exprEl.value = "";
   locked = false;
+  hinted = false;
   defaultFeedback();
   renderNumbers();
   updateHud();
@@ -332,7 +334,11 @@ function submit() {
 
   locked = true;
   solved += 1;
-  streak += 1;
+  if (hinted) {
+    streak = 0;
+  } else {
+    streak += 1;
+  }
   if (streak > best) {
     best = streak;
     localStorage.setItem(BEST_KEY, String(best));
@@ -351,6 +357,7 @@ function submit() {
 function hint() {
   if (state !== "playing" || locked) return;
   setFeedback(`参考答案：${pretty(solutionExpr)} = 24`, "hint");
+  hinted = true;
   streak = 0;
   updateHud();
   beep(600, 0.06, "sine", 0.03);

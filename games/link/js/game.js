@@ -228,8 +228,9 @@ function render() {
 /* ---------- 连线动画 ---------- */
 function svgCoord(point) {
   const [x, y] = point;
-  const px = x < 0 ? -0.16 : x >= cols ? cols + 0.16 : x + 0.5;
-  const py = y < 0 ? -0.16 : y >= rows ? rows + 0.16 : y + 0.5;
+  // 虚拟外圈格子中心分别在 -0.5 与 cols/rows + 0.5，保证绕边路线画在外圈
+  const px = x < 0 ? -0.5 : x >= cols ? cols + 0.5 : x + 0.5;
+  const py = y < 0 ? -0.5 : y >= rows ? rows + 0.5 : y + 0.5;
   return `${px},${py}`;
 }
 
@@ -283,7 +284,7 @@ function shuffleRemaining(auto = false) {
   }
 
   let found = false;
-  for (let attempt = 0; attempt < 80; attempt += 1) {
+  for (let attempt = 0; attempt < 500; attempt += 1) {
     const shuffled = shuffle(values.slice());
     indices.forEach((index, order) => {
       board[index] = shuffled[order];
@@ -309,6 +310,7 @@ function newGame(autoStart = true) {
   stopTimer();
   clearTimeout(hintTimer);
   boardHint.classList.remove("warn");
+  linesEl.innerHTML = "";
   buildBoardValues();
   buildCells();
   selected = -1;

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="汉诺塔（Tower of Hanoi）：一次只能移动一个盘子，大盘不能压在小盘上，用最少步数把整叠盘子移到最右边的柱子。" />
+    <title>汉诺塔 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="hanoi">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 34</p>
+            <h1>汉诺塔</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="汉诺塔游戏区域">
+            <button class="peg" data-peg="0" type="button" aria-label="起始柱">
+              <span class="peg-name">A</span>
+              <span class="stack"></span>
+            </button>
+            <button class="peg" data-peg="1" type="button" aria-label="辅助柱">
+              <span class="peg-name">B</span>
+              <span class="stack"></span>
+            </button>
+            <button class="peg" data-peg="2" type="button" aria-label="目标柱">
+              <span class="peg-name">C</span>
+              <span class="stack"></span>
+            </button>
+          </div>
+          <p class="board-hint" id="hint-text">把整叠盘子从 A 柱移到 C 柱。</p>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">汉诺塔</strong>
+            <span id="overlay-copy">一次只能移动一个盘子，且只能移动柱子最上面的盘子；大盘不能放在小盘上面。先点击一根柱子拿起顶盘，再点击另一根柱子放下，把整叠盘子移到最右边的 C 柱即获胜。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>步数</span><strong id="moves">0</strong></div>
+          <div class="stat"><span>最少步数</span><strong id="min-moves">15</strong></div>
+          <div class="stat"><span>最佳步数</span><strong id="best">--</strong></div>
+          <div class="difficulty">
+            <span>盘子数量</span>
+            <div class="difficulty-selector" id="disk-picker" aria-label="盘子数量">
+              <button class="difficulty-button" data-disks="3" type="button">3</button>
+              <button class="difficulty-button active" data-disks="4" type="button">4</button>
+              <button class="difficulty-button" data-disks="5" type="button">5</button>
+              <button class="difficulty-button" data-disks="6" type="button">6</button>
+              <button class="difficulty-button" data-disks="7" type="button">7</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="hint" type="button">提示一步</button>
+            <button id="undo" type="button">悔棋 U</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>点击柱子拿起最上面的盘子</p>
+            <p>再点另一根柱子放下</p>
+            <p>大盘不能压在小盘上</p>
+            <p>键盘 1/2/3 或 A/S/D 选柱，U 悔棋</p>
+            <p>最少步数为 2ⁿ − 1</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
