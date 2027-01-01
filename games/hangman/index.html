@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="猜单词（Hangman）：根据中文提示逐个猜测英文字母，在六次错误机会用完之前拼出完整单词。" />
+    <title>猜单词 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="hangman">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 43</p>
+            <h1>猜单词</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="hang-card">
+            <div class="hang-top">
+              <span>猜出隐藏单词</span>
+              <span class="hang-sub">6 次错误机会</span>
+            </div>
+            <div class="hang-stage">
+              <svg class="gallows" id="gallows" viewBox="0 0 260 220" role="img" aria-label="吊死鬼绞架">
+                <line class="gallows-line" x1="34" y1="205" x2="226" y2="205" />
+                <line class="gallows-line" x1="80" y1="205" x2="80" y2="24" />
+                <line class="gallows-line" x1="80" y1="24" x2="150" y2="24" />
+                <line class="gallows-line" x1="150" y1="24" x2="150" y2="42" />
+                <g class="hang-part" data-part="1"><circle cx="150" cy="62" r="20" /></g>
+                <g class="hang-part" data-part="2"><line x1="150" y1="82" x2="150" y2="148" /></g>
+                <g class="hang-part" data-part="3"><line x1="150" y1="98" x2="118" y2="124" /></g>
+                <g class="hang-part" data-part="4"><line x1="150" y1="98" x2="182" y2="124" /></g>
+                <g class="hang-part" data-part="5"><line x1="150" y1="148" x2="122" y2="190" /></g>
+                <g class="hang-part" data-part="6"><line x1="150" y1="148" x2="178" y2="190" /></g>
+              </svg>
+              <div class="hang-hint">提示：<strong id="hint-text">等待开始</strong></div>
+            </div>
+            <div class="word-slots" id="word-slots" aria-label="待猜单词"></div>
+            <p class="feedback" id="feedback">点击开始后，根据提示猜出整个单词。</p>
+            <div class="keyboard" id="keyboard" aria-label="字母键盘"></div>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">猜单词</strong>
+            <span id="overlay-copy">根据中文提示猜出一个英文单词。每次选择或输入一个字母：如果字母在单词中，会揭示它的所有位置；如果不在，就画出一笔，错误达到 6 次即失败。字母猜过之后不能重复计算。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>剩余机会</span><strong id="chances-left">6</strong></div>
+          <div class="stat"><span>已猜字母</span><strong id="guessed-count">0</strong></div>
+          <div class="stat"><span>胜场</span><strong id="wins">0</strong></div>
+          <div class="stat"><span>负场</span><strong id="losses">0</strong></div>
+          <div class="wrong-box">
+            <span>错误字母</span>
+            <p id="wrong-list">—</p>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>操作说明</span>
+            <p>直接按键盘 A–Z 或点击屏幕键盘</p>
+            <p>正确字母会揭示所有相同位置</p>
+            <p>错误字母会画出一笔，共 6 次机会</p>
+            <p>猜过的字母不会重复扣除机会</p>
+            <p>在错误次数用完前揭示全部字母即获胜</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

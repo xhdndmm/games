@@ -1,0 +1,83 @@
+:root { --ink: #18231f; --muted: #718079; --paper: #f7f8f3; --teal: #0e6b62; --coral: #f1745f; --lime: #d8f45c; --yellow: #f7c84b; --line: #dfe5df; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: "Noto Sans SC", sans-serif; }
+button { font: inherit; cursor: pointer; }
+.overlay[hidden] { display: none; }
+.game-page { width: min(960px, calc(100% - 36px)); margin: 0 auto; padding: 32px 0 65px; }
+.game-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 27px; border-bottom: 1px solid var(--line); }
+.back-link { color: var(--muted); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 700; text-decoration: none; }
+.back-link:hover { color: var(--coral); }
+.game-title { display: flex; gap: 12px; align-items: center; }
+.title-mark { display: grid; width: 29px; height: 29px; place-items: center; background: var(--lime); border-radius: 50%; font-size: 23px; }
+.game-title p { margin: 0 0 2px; color: var(--teal); font-family: Manrope, sans-serif; font-size: 10px; font-weight: 800; letter-spacing: 0.13em; }
+h1 { margin: 0; font-size: 25px; letter-spacing: -0.07em; }
+.restart-button { padding: 10px 15px; color: #fff; background: var(--ink); border: 0; border-radius: 4px; font-size: 12px; font-weight: 700; }
+.restart-button:hover { background: var(--teal); }
+.game-layout { display: flex; gap: 38px; justify-content: center; align-items: flex-start; padding-top: 38px; }
+.board-wrap { position: relative; width: min(520px, 100%); }
+.hang-card { padding: 18px 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 14px 14px 0 var(--teal); }
+.hang-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 12px; font-weight: 800; }
+.hang-sub { color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 10px; font-weight: 600; }
+.hang-stage { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 4px; }
+.gallows { width: min(230px, 58%); height: auto; }
+.gallows-line { stroke: #8d9a93; stroke-width: 5; stroke-linecap: round; }
+.hang-part { display: none; stroke: var(--coral); stroke-width: 5; stroke-linecap: round; fill: none; }
+.hang-part.show { display: block; }
+.hang-part circle { fill: rgba(241, 116, 95, 0.14); }
+.hang-hint { max-width: 170px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.hang-hint strong { color: var(--ink); font-size: 12px; }
+.word-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; min-height: 47px; margin: 6px 0 10px; }
+.letter-slot { display: grid; width: 36px; height: 44px; place-items: center; border-bottom: 3px solid #cfd8d2; color: var(--teal); font-family: Manrope, sans-serif; font-size: 23px; font-weight: 800; }
+.letter-slot.revealed { background: #edf6f3; border-radius: 5px 5px 0 0; }
+.feedback { min-height: 18px; margin: 0 0 12px; color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; text-align: center; }
+.feedback.warn { color: var(--coral); }
+.keyboard { display: flex; flex-direction: column; gap: 6px; }
+.key-row { display: flex; justify-content: center; gap: 5px; }
+.letter-key { width: 34px; height: 38px; color: var(--ink); background: #edf1ed; border: 0; border-radius: 5px; font-family: Manrope, sans-serif; font-size: 12px; font-weight: 800; }
+.letter-key:hover:not(:disabled) { background: #dce6df; }
+.letter-key:disabled { cursor: default; }
+.letter-key.correct { color: #fff; background: var(--teal); }
+.letter-key.wrong { color: #fff; background: #87958d; }
+.overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; padding: 24px; color: #fff; background: rgba(24, 35, 31, 0.94); border-radius: 12px; text-align: center; }
+.overlay strong { font-size: 24px; }
+.overlay span { max-width: 350px; color: #c1d0ca; font-size: 12px; line-height: 1.85; white-space: pre-line; }
+.overlay button { margin-top: 6px; padding: 11px 24px; color: #12201b; background: var(--lime); border: 0; border-radius: 3px; font-weight: 800; }
+.side-panel { width: 200px; }
+.stat { display: flex; align-items: end; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.stat span { color: var(--muted); font-size: 12px; }
+.stat strong { font-family: Manrope, sans-serif; font-size: 25px; }
+.wrong-box { padding: 15px 0; border-bottom: 1px solid var(--line); }
+.wrong-box span { color: var(--muted); font-size: 12px; }
+.wrong-box p { margin: 8px 0 0; color: var(--coral); font-family: Manrope, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; }
+.actions { display: flex; gap: 8px; padding-top: 16px; }
+.actions button { flex: 1; padding: 9px 6px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 3px; font-size: 11px; font-weight: 700; }
+.actions button:hover { color: var(--teal); border-color: var(--teal); }
+.controls { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.controls > span { color: var(--muted); font-size: 12px; }
+.controls p { margin: 9px 0 0; color: var(--muted); font-family: Manrope, "Noto Sans SC", sans-serif; font-size: 11px; }
+@media (max-width: 760px) {
+  .game-page { width: min(100% - 24px, 560px); padding-top: 22px; }
+  .game-header { flex-wrap: wrap; gap: 18px; }
+  .game-title { order: -1; width: 100%; }
+  .game-layout { display: block; padding-top: 28px; }
+  .board-wrap { width: min(500px, 100%); margin: 0 auto; }
+  .hang-card { padding: 14px 10px 16px; box-shadow: 8px 8px 0 var(--teal); }
+  .letter-key { width: 28px; height: 38px; padding: 0; font-size: 11px; }
+  .key-row { gap: 4px; }
+  .letter-slot { width: 28px; height: 40px; font-size: 20px; }
+  .side-panel { width: 100%; padding-top: 26px; }
+  .side-panel .stat { display: inline-flex; flex-direction: column; align-items: flex-start; width: 24%; gap: 2px; padding: 10px 0; border-bottom: 0; vertical-align: top; }
+  .side-panel .stat strong { display: block; font-size: 20px; }
+  .wrong-box, .actions { border-top: 1px solid var(--line); }
+  .controls { display: none; }
+}
+@media (max-height: 640px) and (orientation: landscape) {
+  .game-page { width: min(100% - 28px, 940px); padding: 14px 0 18px; }
+  .game-header { padding-bottom: 10px; }
+  .game-layout { gap: 24px; padding-top: 16px; }
+  .board-wrap { width: min(460px, 100%); }
+  .gallows { width: 150px; }
+  .letter-key { height: 30px; }
+  .side-panel { width: 185px; }
+  .controls { display: none; }
+}

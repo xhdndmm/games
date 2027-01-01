@@ -61,6 +61,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://games.xhdndmm.net/games/floodit/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://games.xhdndmm.net/games/frogger/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -81,6 +87,12 @@
   <url>
     <loc>https://games.xhdndmm.net/games/gomoku/</loc>
     <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://games.xhdndmm.net/games/hangman/</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -229,6 +241,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://games.xhdndmm.net/games/tictactoe/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://games.xhdndmm.net/games/tiles/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -248,6 +266,12 @@
   </url>
   <url>
     <loc>https://games.xhdndmm.net/games/wordle/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://games.xhdndmm.net/games/yahtzee/</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

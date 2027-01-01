@@ -579,3 +579,158 @@ html[data-theme="dark"] [data-game="battleship"] .board-wrap {
   border-color: #26332e;
   box-shadow: 14px 14px 0 var(--teal);
 }
+
+/* ---------- 井字棋 ---------- */
+html[data-theme="dark"] [data-game="tictactoe"] .ttt-card {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--coral);
+}
+
+html[data-theme="dark"] [data-game="tictactoe"] .cell {
+  color: #e7eee8;
+  background: #1a2621;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] [data-game="tictactoe"] .cell:hover:not(:disabled) {
+  background: #21342c;
+  border-color: var(--teal);
+}
+
+html[data-theme="dark"] [data-game="tictactoe"] .cell.x {
+  color: #5fd0c2;
+}
+
+html[data-theme="dark"] [data-game="tictactoe"] .cell.o {
+  color: #ff9d8a;
+}
+
+html[data-theme="dark"] [data-game="tictactoe"] .cell.win {
+  color: #12201b;
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+/* ---------- 猜单词 ---------- */
+html[data-theme="dark"] [data-game="hangman"] .hang-card {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="hangman"] .gallows-line {
+  stroke: #566a60;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .hang-hint strong {
+  color: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-slot {
+  border-color: #3a4d44;
+  color: #74d8ca;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-slot.revealed {
+  background: #1b3029;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-key {
+  color: #dfe7e1;
+  background: #1f2e27;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-key:hover:not(:disabled) {
+  background: #2a3d34;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-key.correct {
+  color: #fff;
+  background: #2aa79a;
+}
+
+html[data-theme="dark"] [data-game="hangman"] .letter-key.wrong {
+  color: #fff;
+  background: #4f5f56;
+}
+
+/* ---------- 色彩洪流 ---------- */
+html[data-theme="dark"] [data-game="floodit"] .flood-card {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--teal);
+}
+
+html[data-theme="dark"] [data-game="floodit"] .flood-board {
+  background: #0f1814;
+}
+
+html[data-theme="dark"] [data-game="floodit"] .swatch.recommended {
+  border-color: var(--lime);
+}
+
+html[data-theme="dark"] [data-game="floodit"] .actions button {
+  color: #dfe7e1;
+  background: #18241f;
+  border-color: #2b3934;
+}
+
+/* ---------- 快艇骰子 ---------- */
+html[data-theme="dark"] [data-game="yahtzee"] .ycard {
+  background: #131d19;
+  border-color: #26332e;
+  box-shadow: 14px 14px 0 var(--yellow);
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .die {
+  background: #1a2621;
+  border-color: #33463d;
+  box-shadow: 0 3px 0 #101814;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .die.held {
+  background: #1b3029;
+  border-color: #2aa79a;
+  box-shadow: 0 3px 0 rgba(42, 167, 154, 0.35);
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .pip-cell.on::before {
+  background: #e7eee8;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .die.held .pip-cell.on::before {
+  background: #5fd0c2;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .sheet-column {
+  background: #101a15;
+  border-color: #26332e;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .score-row {
+  color: #e7eee8;
+  background: #18241f;
+  border-color: #2b3934;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .score-row:hover:not(:disabled) {
+  background: #21342c;
+  border-color: var(--teal);
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .score-row.used {
+  color: #7e9489;
+  background: #14201b;
+  border-color: transparent;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .score-row.used .score-preview {
+  color: #cfdcd5;
+}
+
+html[data-theme="dark"] [data-game="yahtzee"] .actions button {
+  color: #dfe7e1;
+  background: #18241f;
+  border-color: #2b3934;
+}

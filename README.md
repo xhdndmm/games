@@ -47,6 +47,10 @@
 - 青蛙过河（Frogger）
 - 播棋（Mancala）
 - 海战棋（Battleship）
+- 井字棋（Tic-Tac-Toe）
+- 猜单词（Hangman）
+- 色彩洪流（Flood It）
+- 快艇骰子（Yahtzee）
 
 ## 问题反馈
 [Github Issues](https://github.com/xhdndmm/games/issues)

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="色彩洪流（Flood It）：从左上角开始，每次选择一种颜色把已淹没区域染色并吞并相邻同色格，在有限步数内淹没整个 14×14 棋盘。" />
+    <title>色彩洪流 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="floodit">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 44</p>
+            <h1>色彩洪流</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="flood-card">
+            <div class="flood-top">
+              <span>淹没整个棋盘</span>
+              <span class="flood-sub">14 × 14 · 6 色 · 28 步</span>
+            </div>
+            <div class="flood-board" id="board" role="grid" aria-label="色彩洪流棋盘"></div>
+            <div class="palette" id="palette" aria-label="颜色选择"></div>
+            <p class="feedback" id="feedback">点击一种颜色，把左上角区域染色并吞并相邻同色格。</p>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">色彩洪流</strong>
+            <span id="overlay-copy">整块棋盘由六种颜色随机铺满。左上角相连的同色区域是最初的「已淹没区」。每次选择一种颜色，已淹没区会整体变色，并吞并所有与它上下左右相邻的该颜色格子（可连锁扩散）。在 28 步内把全部 196 格变成同一颜色即获胜；选择当前相同的颜色不消耗步数。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>已用步数</span><strong id="moves-used">0</strong></div>
+          <div class="stat"><span>剩余步数</span><strong id="moves-left">28</strong></div>
+          <div class="stat"><span>已淹没格子</span><strong id="flooded-count">1</strong></div>
+          <div class="stat"><span>最少步数</span><strong id="best">--</strong></div>
+          <div class="actions">
+            <button id="hint" type="button">提示颜色</button>
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="legend">
+            <span>颜色与符号</span>
+            <div class="legend-grid" id="legend"></div>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>只从左上角区域开始向外扩散</p>
+            <p>相邻指上下左右，不含对角线</p>
+            <p>新颜色会吞并相连的同色区域</p>
+            <p>选择当前相同颜色不消耗步数</p>
+            <p>按数字键 1–6 或点击色块选色</p>
+            <p>每关都经过求解器校验，保证 28 步内可完成</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

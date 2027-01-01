@@ -29,7 +29,7 @@ from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.support.ui import WebDriverWait  # noqa: F401  (保留给未来显式等待)
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_GAME_COUNT = 41
+EXPECTED_GAME_COUNT = 45
 
 
 # ---------------------------------------------------------------------------
@@ -2418,6 +2418,478 @@ def test_new_games_rules(driver, base_url):
     assert_no_browser_errors(driver, "新游戏规则测试")
 
 
+
+def test_classic_new_rules(driver, base_url):
+    """新增四款经典游戏（井字棋、猜单词、色彩洪流、快艇骰子）的浏览器规则测试。"""
+
+    # 井字棋：胜负判定、Minimax 堵截/取胜、双人真实点击与平局
+    open_path(driver, base_url, "/games/tictactoe/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && mode === 'ai' && board.every(cell => cell === '');")
+    ttt_logic = js(
+        driver,
+        """
+        const win = winnerOf(['X', 'X', 'X', '', '', '', '', '', '']);
+        const block = chooseMove(['X', 'X', '', '', 'O', '', '', '', '']);
+        const takeWin = chooseMove(['O', 'O', '', 'X', 'X', '', '', '', '']);
+        const draw = winnerOf(['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', 'X']);
+        return {
+          win: win && win.winner,
+          line: win && win.line,
+          block,
+          takeWin,
+          draw: draw === null,
+        };
+        """,
+    )
+    check(ttt_logic == {"win": "X", "line": [0, 1, 2], "block": 2, "takeWin": 2, "draw": True}, f"井字棋胜负/Minimax 逻辑错误：{ttt_logic}")
+
+    ai_move = js(
+        driver,
+        """
+        mode = 'ai';
+        newGame(true);
+        clearAI();
+        board = ['X', 'X', '', '', 'O', '', '', '', ''];
+        current = 'O';
+        state = 'playing';
+        render();
+        const moved = aiTurn();
+        return { moved, cell: board[2], state, current };
+        """,
+    )
+    check(ai_move == {"moved": True, "cell": "O", "state": "playing", "current": "X"}, f"井字棋 AI 落子错误：{ai_move}")
+
+    driver.find_element(By.CSS_SELECTOR, '#mode-picker button[data-mode="pvp"]').click()
+    wait_js(driver, "return state === 'playing' && mode === 'pvp' && current === 'X';")
+    for index, expected_mark, expected_after in [(0, "X", "O"), (4, "O", "X"), (1, "X", "O"), (5, "O", "X")]:
+        driver.find_element(By.CSS_SELECTOR, f'.cell[data-index="{index}"]').click()
+        wait_js(driver, f"return board[{index}] === '{expected_mark}' && current === '{expected_after}';", message=f"井字棋双人落子失败：{index}")
+    driver.find_element(By.CSS_SELECTOR, '.cell[data-index="2"]').click()
+    wait_js(driver, "return state === 'over' && board[2] === 'X';", message="井字棋五步未结束")
+    ttt_win = js(
+        driver,
+        """
+        return {
+          title: overlayTitle.textContent.trim(),
+          line: winningLine,
+          overlay: !overlay.hidden,
+          wins: scores.X,
+          winCells: document.querySelectorAll('.cell.win').length,
+        };
+        """,
+    )
+    check(ttt_win == {"title": "X 获胜！", "line": [0, 1, 2], "overlay": True, "wins": 1, "winCells": 3}, f"井字棋获胜结算错误：{ttt_win}")
+    ttt_draw = js(
+        driver,
+        """
+        mode = 'pvp';
+        newGame(true);
+        board = ['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', ''];
+        current = 'X';
+        state = 'playing';
+        render();
+        const moved = playCell(8);
+        return {
+          moved,
+          state,
+          title: overlayTitle.textContent.trim(),
+          draw: scores.draw,
+          full: board.every(Boolean),
+          overlay: !overlay.hidden,
+        };
+        """,
+    )
+    check(ttt_draw == {"moved": True, "state": "over", "title": "平局", "draw": 1, "full": True, "overlay": True}, f"井字棋平局结算错误：{ttt_draw}")
+    print("  ✓ 井字棋：三连判胜、Minimax 堵截/取胜、双人点击与平局")
+
+    # 猜单词：词库校验、屏幕键盘、正确揭示、重复字母忽略与六次失败
+    open_path(driver, base_url, "/games/hangman/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && wrongCount === 0 && guessed.size === 0 && secret.word.length >= 4;")
+    hang_bank = js(
+        driver,
+        """
+        return {
+          bankOk: WORD_BANK.length >= 50 && WORD_BANK.every(item => /^[A-Z]{4,}$/.test(item.word) && item.hint.length > 0),
+          unique: new Set(WORD_BANK.map(item => item.word)).size === WORD_BANK.length,
+          keys: document.querySelectorAll('.letter-key').length,
+        };
+        """,
+    )
+    check(hang_bank == {"bankOk": True, "unique": True, "keys": 26}, f"猜单词词库或键盘异常：{hang_bank}")
+
+    js(driver, "startGame({ word: 'DOG', hint: '狗' });")
+    wait_js(driver, "return secret.word === 'DOG' && state === 'playing';")
+    driver.find_element(By.CSS_SELECTOR, '.letter-key[data-letter="D"]').click()
+    wait_js(driver, "return guessed.has('D') && mask().join('') === 'D__';", message="猜单词正确字母未揭示")
+    driver.find_element(By.CSS_SELECTOR, '.letter-key[data-letter="Z"]').click()
+    wait_js(driver, "return wrongCount === 1 && guessed.has('Z');", message="猜单词错误字母未计数")
+    hang_step = js(
+        driver,
+        """
+        return {
+          parts: document.querySelectorAll('.hang-part.show').length,
+          wrongKeys: document.querySelectorAll('.letter-key.wrong').length,
+          disabled: document.querySelector('.letter-key[data-letter="Z"]').disabled,
+          repeat: guessLetter('Z'),
+          wrongAfterRepeat: wrongCount,
+        };
+        """,
+    )
+    check(hang_step == {"parts": 1, "wrongKeys": 1, "disabled": True, "repeat": "ignored", "wrongAfterRepeat": 1}, f"猜单词错误/重复字母处理错误：{hang_step}")
+    driver.find_element(By.CSS_SELECTOR, '.letter-key[data-letter="O"]').click()
+    wait_js(driver, "return guessed.has('O') && mask().join('') === 'DO_';")
+    driver.find_element(By.CSS_SELECTOR, '.letter-key[data-letter="G"]').click()
+    wait_js(driver, "return state === 'over' && result === 'win' && !overlay.hidden;", message="猜单词猜中未结算")
+    hang_win = js(
+        driver,
+        """
+        return {
+          title: overlayTitle.textContent.trim(),
+          mask: mask().join(''),
+          wins,
+          correctKeys: document.querySelectorAll('.letter-key.correct').length,
+        };
+        """,
+    )
+    check(hang_win == {"title": "猜中了！", "mask": "DOG", "wins": 1, "correctKeys": 3}, f"猜单词胜利结算错误：{hang_win}")
+    hang_lose = js(
+        driver,
+        """
+        startGame({ word: 'CAT', hint: '猫' });
+        const first = guessLetter('X');
+        const duplicate = guessLetter('X');
+        const afterDup = wrongCount;
+        for (const letter of ['D', 'E', 'F', 'G', 'H']) guessLetter(letter);
+        return {
+          first,
+          duplicate,
+          afterDup,
+          state,
+          result,
+          title: overlayTitle.textContent.trim(),
+          answerShown: overlayCopy.textContent.includes('CAT'),
+          losses,
+          parts: document.querySelectorAll('.hang-part.show').length,
+          afterOver: guessLetter('A'),
+          wrongLetters: [...guessed].filter(letter => !secret.word.includes(letter)).length,
+        };
+        """,
+    )
+    check(
+        hang_lose
+        == {
+            "first": "wrong",
+            "duplicate": "ignored",
+            "afterDup": 1,
+            "state": "over",
+            "result": "lose",
+            "title": "机会用完了",
+            "answerShown": True,
+            "losses": 1,
+            "parts": 6,
+            "afterOver": "ignored",
+            "wrongLetters": 6,
+        },
+        f"猜单词六次失败/边界处理错误：{hang_lose}",
+    )
+    print("  ✓ 猜单词：词库校验、屏幕键盘、揭示/错误计数与胜负结算")
+
+    # 色彩洪流：生成棋盘可解、同色不耗步、连锁吞并、提示、胜利与步数耗尽
+    open_path(driver, base_url, "/games/floodit/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && grid.length === CELL_COUNT && flooded[0] === 1 && moves === 0;")
+    flood_gen = js(
+        driver,
+        """
+        const solution = solveGreedy(grid);
+        return {
+          solved: solution.solved,
+          steps: solution.steps,
+          withinLimit: solution.steps <= MAX_MOVES,
+          cells: grid.length,
+          size: SIZE,
+          complete: isComplete(),
+          flooded: floodCount(),
+        };
+        """,
+    )
+    check(
+        flood_gen["solved"] and flood_gen["withinLimit"] and flood_gen["cells"] == 196 and flood_gen["size"] == 14 and not flood_gen["complete"],
+        f"色彩洪流棋盘生成/可解性异常：{flood_gen}",
+    )
+    flood_custom = js(
+        driver,
+        """
+        state = 'playing';
+        moves = 0;
+        maxMoves = 28;
+        hintColor = null;
+        grid = new Array(CELL_COUNT).fill(2);
+        grid[0] = 0;
+        grid[1] = 1;
+        grid[2] = 1;
+        grid[14] = 1;
+        flooded = new Uint8Array(CELL_COUNT);
+        flooded[0] = 1;
+        expandRegion(grid, flooded, grid[0]);
+        render();
+        const same = doMove(0);
+        const afterSame = moves;
+        const hinted = hint();
+        const highlighted = document.querySelector('.swatch.recommended').dataset.color;
+        const first = doMove(1);
+        const afterFirst = { moves, count: floodCount(), flooded: [...flooded].filter(Boolean).length };
+        const second = doMove(2);
+        return {
+          same,
+          afterSame,
+          hinted,
+          highlighted,
+          first,
+          afterFirst,
+          second,
+          moves,
+          state,
+          title: overlayTitle.textContent.trim(),
+          overlay: !overlay.hidden,
+          complete: isComplete(),
+          count: floodCount(),
+          best: localStorage.getItem('playground-flood-best'),
+        };
+        """,
+    )
+    check(
+        flood_custom["same"] == "ignored" and flood_custom["afterSame"] == 0,
+        f"色彩洪流同色不应消耗步数：{flood_custom}",
+    )
+    check(
+        flood_custom["hinted"] == 1 and flood_custom["highlighted"] == "1",
+        f"色彩洪流提示颜色错误：{flood_custom}",
+    )
+    check(
+        flood_custom["first"] == "ok" and flood_custom["afterFirst"] == {"moves": 1, "count": 4, "flooded": 4},
+        f"色彩洪流连锁吞并/计步错误：{flood_custom}",
+    )
+    check(
+        flood_custom["second"] == "win"
+        and flood_custom["state"] == "over"
+        and flood_custom["title"] == "淹没完成！"
+        and flood_custom["overlay"]
+        and flood_custom["complete"]
+        and flood_custom["count"] == 196
+        and flood_custom["moves"] == 2
+        and flood_custom["best"] == "2",
+        f"色彩洪流胜利结算/最佳步数错误：{flood_custom}",
+    )
+    flood_lose = js(
+        driver,
+        """
+        state = 'playing';
+        moves = 27;
+        maxMoves = 28;
+        grid = new Array(CELL_COUNT).fill(2);
+        grid[0] = 0;
+        grid[1] = 1;
+        grid[2] = 1;
+        grid[14] = 1;
+        flooded = new Uint8Array(CELL_COUNT);
+        flooded[0] = 1;
+        expandRegion(grid, flooded, grid[0]);
+        render();
+        const outcome = doMove(1);
+        return {
+          outcome,
+          moves,
+          state,
+          title: overlayTitle.textContent.trim(),
+          overlay: !overlay.hidden,
+          complete: isComplete(),
+          left: document.querySelector('#moves-left').textContent.trim(),
+        };
+        """,
+    )
+    check(
+        flood_lose == {"outcome": "lose", "moves": 28, "state": "over", "title": "步数用完了", "overlay": True, "complete": False, "left": "0"},
+        f"色彩洪流步数耗尽结算错误：{flood_lose}",
+    )
+    print("  ✓ 色彩洪流：可解棋盘、同色不耗步、连锁吞并、提示与胜负结算")
+
+    # 快艇骰子：13 格计分、上格奖励、葫芦/顺子/快艇/百搭、真实点击掷骰与计分
+    open_path(driver, base_url, "/games/yahtzee/index.html")
+    driver.find_element(By.ID, "start").click()
+    wait_js(driver, "return state === 'playing' && round === 1 && rollCount === 1 && scores.ones === null;")
+    yahtzee_scores = js(
+        driver,
+        """
+        const S = (id, cells, flag = false) => scoreCategory(id, cells, flag);
+        return {
+          rows: document.querySelectorAll('.score-row').length,
+          ones: S('ones', [1, 1, 2, 3, 4]),
+          sixes: S('sixes', [6, 6, 6, 1, 2]),
+          three: S('threeKind', [2, 2, 2, 5, 6]),
+          threeBad: S('threeKind', [2, 2, 5, 6, 1]),
+          four: S('fourKind', [3, 3, 3, 3, 6]),
+          fourBad: S('fourKind', [3, 3, 3, 6, 1]),
+          full: S('fullHouse', [2, 2, 3, 3, 3]),
+          notFull: S('fullHouse', [2, 2, 2, 2, 3]),
+          small1: S('smallStraight', [1, 2, 3, 4, 4]),
+          small2: S('smallStraight', [2, 3, 4, 5, 6]),
+          smallBad: S('smallStraight', [1, 2, 4, 5, 6]),
+          large1: S('largeStraight', [1, 2, 3, 4, 5]),
+          large2: S('largeStraight', [2, 3, 4, 5, 6]),
+          largeBad: S('largeStraight', [1, 2, 3, 4, 6]),
+          yahtzee: S('yahtzee', [5, 5, 5, 5, 5]),
+          yahtzeeBad: S('yahtzee', [5, 5, 5, 5, 4]),
+          chance: S('chance', [1, 2, 3, 4, 5]),
+          jokerFull: S('fullHouse', [4, 4, 4, 4, 4], true),
+          jokerSmall: S('smallStraight', [4, 4, 4, 4, 4], true),
+          jokerLarge: S('largeStraight', [4, 4, 4, 4, 4], true),
+          noJokerFull: S('fullHouse', [4, 4, 4, 4, 4], false),
+        };
+        """,
+    )
+    check(
+        yahtzee_scores
+        == {
+            "rows": 13,
+            "ones": 2,
+            "sixes": 18,
+            "three": 17,
+            "threeBad": 0,
+            "four": 18,
+            "fourBad": 0,
+            "full": 25,
+            "notFull": 0,
+            "small1": 30,
+            "small2": 30,
+            "smallBad": 0,
+            "large1": 40,
+            "large2": 40,
+            "largeBad": 0,
+            "yahtzee": 50,
+            "yahtzeeBad": 0,
+            "chance": 15,
+            "jokerFull": 25,
+            "jokerSmall": 30,
+            "jokerLarge": 40,
+            "noJokerFull": 0,
+        },
+        f"快艇骰子计分表规则错误：{yahtzee_scores}",
+    )
+
+    js(
+        driver,
+        """
+        state = 'playing';
+        round = 1;
+        rollCount = 1;
+        scores = emptyScores();
+        bonusYahtzee = 0;
+        dice = [2, 2, 2, 3, 3];
+        held = [false, false, false, false, false];
+        render();
+        """,
+    )
+    driver.find_element(By.CSS_SELECTOR, '.score-row[data-cat="fullHouse"]').click()
+    wait_js(driver, "return scores.fullHouse === 25 && scores.ones === null && round === 2;", message="快艇骰子计分点击失败")
+    driver.find_element(By.CSS_SELECTOR, '.die[data-index="0"]').click()
+    wait_js(driver, "return held[0] === true;", message="快艇骰子点击保留失败")
+    kept_die = js(driver, "return dice[0];")
+    driver.find_element(By.ID, "roll").click()
+    wait_js(driver, "return rollCount === 2 && held[0] === true && dice.length === 5;", message="快艇骰子重掷失败")
+    yahtzee_roll = js(driver, "return { die0: dice[0], held0: held[0], rollCount, round, score: scores.fullHouse };")
+    check(yahtzee_roll == {"die0": kept_die, "held0": True, "rollCount": 2, "round": 2, "score": 25}, f"快艇骰子保留骰子/重掷状态错误：{yahtzee_roll}")
+
+    yahtzee_bonus = js(
+        driver,
+        """
+        state = 'playing';
+        round = 8;
+        scores = emptyScores();
+        scores.yahtzee = 50;
+        bonusYahtzee = 0;
+        dice = [6, 6, 6, 6, 6];
+        held = [false, false, false, false, false];
+        rollCount = 1;
+        render();
+        const fullBase = commitScore('fullHouse');
+        const afterJoker = {
+          base: fullBase,
+          fullHouse: scores.fullHouse,
+          bonusYahtzee,
+          total: totalScore(),
+          round,
+        };
+
+        state = 'playing';
+        scores = emptyScores();
+        for (const id of ['ones', 'twos', 'threes', 'fours', 'fives', 'sixes']) scores[id] = 3;
+        for (const id of ['threeKind', 'fourKind', 'fullHouse', 'smallStraight', 'largeStraight', 'yahtzee']) scores[id] = 10;
+        bonusYahtzee = 0;
+        dice = [1, 2, 3, 4, 5];
+        held = [false, false, false, false, false];
+        rollCount = 1;
+        render();
+        const upper = { subtotal: upperSubtotal(), bonus: upperBonus() };
+        const lastBase = commitScore('chance');
+        return {
+          afterJoker,
+          upper,
+          lastBase,
+          state,
+          total: totalScore(),
+          title: overlayTitle.textContent.trim(),
+          overlay: !overlay.hidden,
+          best: localStorage.getItem('playground-yahtzee-best'),
+        };
+        """,
+    )
+    check(
+        yahtzee_bonus["afterJoker"] == {"base": 25, "fullHouse": 25, "bonusYahtzee": 100, "total": 175, "round": 9},
+        f"快艇骰子百搭/额外快艇奖励错误：{yahtzee_bonus}",
+    )
+    check(
+        yahtzee_bonus["upper"] == {"subtotal": 18, "bonus": 0},
+        f"快艇骰子上格小计错误：{yahtzee_bonus}",
+    )
+    check(
+        yahtzee_bonus["lastBase"] == 15
+        and yahtzee_bonus["state"] == "over"
+        and yahtzee_bonus["total"] == 93
+        and yahtzee_bonus["title"] == "本局结束"
+        and yahtzee_bonus["overlay"]
+        and yahtzee_bonus["best"] == "93",
+        f"快艇骰子 13 格终局结算错误：{yahtzee_bonus}",
+    )
+    yahtzee_upper = js(
+        driver,
+        """
+        scores = emptyScores();
+        scores.ones = 3;
+        scores.twos = 6;
+        scores.threes = 9;
+        scores.fours = 12;
+        scores.fives = 15;
+        scores.sixes = 18;
+        bonusYahtzee = 0;
+        const bonusAt63 = { subtotal: upperSubtotal(), bonus: upperBonus(), total: totalScore() };
+        scores.sixes = 17;
+        const at62 = { subtotal: upperSubtotal(), bonus: upperBonus(), total: totalScore() };
+        return { bonusAt63, at62 };
+        """,
+    )
+    check(
+        yahtzee_upper["bonusAt63"] == {"subtotal": 63, "bonus": 35, "total": 98}
+        and yahtzee_upper["at62"] == {"subtotal": 62, "bonus": 0, "total": 62},
+        f"快艇骰子上格 63 分奖励错误：{yahtzee_upper}",
+    )
+    print("  ✓ 快艇骰子：计分表、上格 63 奖励、百搭/快艇奖励、保留骰子与终局")
+
+    assert_no_browser_errors(driver, "经典新游戏规则测试")
+
+
 def main():
     browser = os.environ.get("BROWSER", "chromium").strip().lower()
     if browser not in ("chromium", "firefox"):
@@ -2438,6 +2910,7 @@ def main():
         test_game_rules(driver, base_url)
         test_extended_rules(driver, base_url)
         test_new_games_rules(driver, base_url)
+        test_classic_new_rules(driver, base_url)
         assert_no_browser_errors(driver, "全部测试结束时")
         print(f"全部测试通过：{browser}")
         return 0

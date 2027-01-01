@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="快艇骰子（Yahtzee）：掷五颗骰子，每回合最多重掷两次，在 13 个计分格中填入点数、葫芦、顺子、快艇等组合，挑战最高分。" />
+    <title>快艇骰子 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="yahtzee">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 45</p>
+            <h1>快艇骰子</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="ycard">
+            <div class="ycard-top">
+              <span id="round-label">第 1 / 13 回合</span>
+              <span class="ysub">5 颗骰子 · 最多掷 3 次</span>
+            </div>
+            <div class="dice-row" id="dice-row" aria-label="骰子"></div>
+            <div class="roll-row">
+              <button class="roll-button" id="roll" type="button">重掷</button>
+              <span class="roll-hint" id="roll-hint">点击骰子可保留，再点一次取消保留</span>
+            </div>
+            <div class="sheet" id="score-sheet" aria-label="计分表"></div>
+            <p class="sheet-note">上格总分达到 63 分奖励 35 分；快艇格已得 50 分后，每次再掷出五同可获 100 分奖励，并可按百搭规则计分。</p>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">快艇骰子</strong>
+            <span id="overlay-copy">每回合掷五颗骰子，最多可以重掷两次：点击想保留的骰子将其锁定，再按「重掷」重新掷其余骰子。本回合结束后，必须在 13 个计分格中选择一个尚未使用的格子记录得分（即使得 0 分也要填）。上格总分达到 63 分奖励 35 分；快艇格已得 50 分后，每次再掷出五同可获 100 分额外奖励。13 个格子全部填满后结算总分。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="stat"><span>当前回合</span><strong id="round-no">1</strong></div>
+          <div class="stat"><span>剩余重掷</span><strong id="rerolls-left">2</strong></div>
+          <div class="stat"><span>总分</span><strong id="total-score">0</strong></div>
+          <div class="stat"><span>最高分</span><strong id="best">--</strong></div>
+          <div class="bonus-box">
+            <div><span>上格小计</span><strong id="upper-subtotal">0</strong></div>
+            <div><span>63 分奖励</span><strong id="upper-bonus">0</strong></div>
+            <div><span>额外快艇奖励</span><strong id="yahtzee-bonus">0</strong></div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>计分规则</span>
+            <p>上格：一点到六点，只累加对应点数</p>
+            <p>三条 / 四条：至少三或四个同点，计全部骰子之和</p>
+            <p>葫芦：三张加一对，固定 25 分</p>
+            <p>小顺：任意四颗连续，固定 30 分</p>
+            <p>大顺：五颗连续，固定 40 分</p>
+            <p>快艇：五颗相同，固定 50 分</p>
+            <p>机会：任意结果，计全部骰子之和</p>
+            <p>上格满 63 分奖 35 分；再次掷出快艇奖 100 分</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>

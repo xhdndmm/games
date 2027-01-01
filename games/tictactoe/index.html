@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#f7f8f3" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="井字棋（Tic-Tac-Toe）：轮流在 3×3 棋盘落子，先连成三子者获胜；支持人机对战（Minimax 不败 AI）与双人对弈。" />
+    <title>井字棋 · 轻游</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="../../assets/mobile.css" />
+    <script src="../../assets/theme.js"></script>
+    <link rel="stylesheet" href="../../assets/theme.css" />
+  </head>
+  <body data-game="tictactoe">
+    <main class="game-page">
+      <header class="game-header">
+        <a class="back-link" href="../../index.html">← 返回游戏库</a>
+        <div class="game-title">
+          <span class="title-mark">+</span>
+          <div>
+            <p>PLAYGROUND / 42</p>
+            <h1>井字棋</h1>
+          </div>
+        </div>
+        <button class="restart-button" id="restart" type="button">重新开始</button>
+      </header>
+      <section class="game-layout">
+        <div class="board-wrap">
+          <div class="ttt-card">
+            <div class="ttt-top">
+              <span>三子连珠</span>
+              <span class="ttt-sub">3 × 3 · 先手 X</span>
+            </div>
+            <div class="board" id="board" role="grid" aria-label="井字棋棋盘"></div>
+            <p class="message" id="message">点击任意空格落下 X。</p>
+          </div>
+          <div class="overlay" id="overlay">
+            <strong id="overlay-title">井字棋</strong>
+            <span id="overlay-copy">双方轮流在 3×3 棋盘的空格中落子，X 先手。率先把三个己方棋子连成一条横线、竖线或斜线者获胜；如果九格填满仍无人连成三子，则为平局。人机模式中电脑使用 Minimax 算法，不会犯错。</span>
+            <button id="start" type="button">开始游戏</button>
+          </div>
+        </div>
+        <aside class="side-panel">
+          <div class="turn-row">
+            <span class="turn-dot" id="turn-dot" aria-hidden="true"></span>
+            <strong id="status">准备开始</strong>
+          </div>
+          <div class="stat"><span>X 胜场</span><strong id="score-x">0</strong></div>
+          <div class="stat"><span>O 胜场</span><strong id="score-o">0</strong></div>
+          <div class="stat"><span>平局</span><strong id="score-draw">0</strong></div>
+          <div class="difficulty">
+            <span>对弈模式</span>
+            <div class="difficulty-selector" id="mode-picker" aria-label="对弈模式">
+              <button class="difficulty-button active" data-mode="ai" type="button">人机对战</button>
+              <button class="difficulty-button" data-mode="pvp" type="button">双人对弈</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="sound" type="button" aria-pressed="true">音效：开</button>
+          </div>
+          <div class="controls">
+            <span>规则说明</span>
+            <p>X 先手，双方轮流在空格落子</p>
+            <p>横、竖或斜线连成三个己方棋子即胜</p>
+            <p>九格填满且无人连成三子则为平局</p>
+            <p>人机模式中你执 X，电脑执 O</p>
+            <p>电脑使用 Minimax 搜索，最优应对不会落败</p>
+          </div>
+        </aside>
+      </section>
+    </main>
+    <script src="./js/game.js"></script>
+  </body>
+</html>
